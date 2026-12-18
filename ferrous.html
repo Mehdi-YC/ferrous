@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FERROUS — a dungeon crawl through Rust (and the terminal)</title>
+<meta name="description" content="A long dungeon-crawl game through Rust — ownership, iterators, async, unsafe, Cargo, testing, craft and algorithms with visual labs — plus a searchable Git and Linux A–Z annex.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/annex.css">
+<link rel="stylesheet" href="css/algo.css">
+<link rel="stylesheet" href="css/responsive.css">
+
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+<div id="app">
+  <header class="topbar">
+    <button class="brand" id="brandBtn" aria-label="Ferrous home">
+      <span class="crab" aria-hidden="true">🦀</span>
+      <span class="wordmark">FERROUS<span>.</span></span>
+    </button>
+    <div class="hud">
+      <div class="hud-pill xp-pill" title="Experience">
+        <span class="label">lvl</span>
+        <span class="val" id="levelVal">1</span>
+        <div class="xp-wrap"><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
+      </div>
+      <div class="hud-pill" title="Answer streak">
+        <span aria-hidden="true">🔥</span><span class="val" id="streakVal">0</span>
+      </div>
+      <div class="hud-pill hearts-pill hidden" id="heartsPill" title="Compiler patience">
+        <div class="hearts" id="heartsHud"></div>
+      </div>
+      <button class="icon-btn" id="notesBtn" title="Field notes (rules cheat sheet)" aria-label="Open field notes">?</button>
+      <button class="icon-btn algo-icon" id="algoBtn" title="Algorithm Atelier — visual fundamentals" aria-label="Toggle the Algorithm Atelier" aria-pressed="false">▦</button>
+      <button class="icon-btn annex-icon" id="annexBtn" title="Annex — Git &amp; Linux A–Z" aria-label="Toggle the Git and Linux annex">A–Z</button>
+      <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- START -->
+    <section id="screen-start" class="screen active">
+      <div class="hero">
+        <div class="hero-copy-wrap">
+          <div class="eyebrow">A dungeon crawl through the Rust compiler</div>
+          <h1>FERROUS<span class="dot">.</span></h1>
+          <p class="tagline">You are a small crab with a big borrow.</p>
+          <p class="hero-copy">Descend through twenty districts of the Rust machine — ownership, lifetimes, three floors of iterators, async, unsafe, Cargo, testing, the ecosystem, developer craft, and a visual Algorithm Atelier where sorting, binary search and two pointers move one step at a time. Read code like a compiler, pick the broken line, reorder the program, and learn <b>why</b> the rules exist — then face the one creature every Rustacean must eventually meet: <b>the Borrow Checker</b>.</p>
+          <div class="hero-actions">
+            <button class="btn primary" id="startBtn">Enter the dungeon <span class="arrow">→</span></button>
+            <button class="btn ghost" id="algoHeroBtn">▦ Algorithm Atelier</button>
+            <button class="btn ghost" id="annexBtn2">Git + Linux annex</button>
+            <button class="btn ghost" id="notesBtn2">Read the field notes</button>
+          </div>
+          <div class="hero-meta">
+            <div><span class="n" id="metaRiddles">158</span><span class="l">riddles</span></div>
+            <div><span class="n" id="metaDistricts">20</span><span class="l">districts</span></div>
+            <div><span class="n">1</span><span class="l">final boss</span></div>
+            <div><span class="n">A–Z</span><span class="l">Git + Linux annex</span></div>
+            <div><span class="n">0</span><span class="l">garbage collectors</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <span class="float-token t1" aria-hidden="true">&amp;</span>
+          <span class="float-token t2" aria-hidden="true">'a</span>
+          <span class="float-token t3" aria-hidden="true">mut</span>
+          <div class="hero-terminal" aria-hidden="true">
+            <div class="term-head">
+              <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+              <span class="term-name">ferrous — cargo run</span>
+            </div>
+<pre><span class="p">$</span> cargo run
+<span class="d">   Compiling ferrous v0.1.0</span>
+<span class="e">error[E0382]: borrow of moved value: `s`</span>
+<span class="d"> --> src/main.rs:3:12</span>
+<span class="d">  |</span>
+<span class="d">2 |</span> let t = s;
+<span class="d">  |         - value moved here</span>
+<span class="d">3 |</span> println!("{s}");
+<span class="d">  |            </span><span class="e">^ value borrowed here after move</span>
+<span class="d">  |</span>
+<span class="w">  = note: move occurs because `s` has type `String`,</span>
+<span class="w">          which does not implement the `Copy` trait</span>
+<span class="d">error: could not compile `ferrous` (bin "ferrous")</span>
+<span class="p">$</span> <span class="cursor"></span></pre>
+          </div>
+          <div class="hero-badge"><span class="crab">🦀</span><span>the compiler is <b>not</b> your enemy</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section id="screen-map" class="screen">
+      <div class="map-head">
+        <div>
+          <div class="eyebrow">The machine</div>
+          <h2>Choose your descent</h2>
+          <p class="map-sub">Each district mixes <b>HOW</b> puzzles — run the compiler in your head, pick the line that breaks the build, or put the code back in order — with <b>WHY</b> puzzles about the rule underneath. Three hearts per run. Wrong answers teach; they don’t end you. When you want to see an idea move, the <button class="map-link" id="mapAlgoBtn" title="Open the Algorithm Atelier">Algorithm Atelier</button> steps through sorting, binary search and two pointers visually; when you need the tools around Rust, the <b>Annex</b> holds Git and Linux from A to Z.</p>
+        </div>
+        <div class="map-progress">
+          <span class="mp-num" id="mapProgressNum">0 / 20 cleared</span>
+          <span class="mp-label">districts</span>
+          <div class="map-track"><div class="map-fill" id="mapFill"></div></div>
+        </div>
+      </div>
+      <div class="chapter-grid" id="chapterGrid"></div>
+    </section>
+
+    <!-- PLAY -->
+    <section id="screen-play" class="screen">
+      <div class="play-head">
+        <div class="play-head-left">
+          <button class="back-btn" id="backBtn">← map</button>
+          <div class="play-title">
+            <div class="eyebrow" id="playEyebrow">DISTRICT 01</div>
+            <h2 id="playTitle">The Stack Cell</h2>
+          </div>
+        </div>
+        <div class="play-progress">
+          <span class="q-counter" id="qCounter">01 / 07</span>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+      <div class="play-grid">
+        <article class="card challenge" id="challengeCard">
+          <div class="challenge-top">
+            <span class="badge how" id="kindBadge">HOW</span>
+            <span class="q-title" id="qTitle">The moved string</span>
+          </div>
+          <p class="prompt" id="qPrompt"></p>
+          <pre class="code hidden" id="qCode"><code></code></pre>
+          <div class="options" id="options" role="group" aria-label="Answer choices"></div>
+          <div class="challenge-foot">
+            <span class="kbd" id="keyHint">press <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> to answer</span>
+            <span id="chapterTag">OWNERSHIP</span>
+          </div>
+        </article>
+
+        <aside class="card terminal" aria-label="Compiler output">
+          <div class="term-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-name">ferrous — compiler</span>
+          </div>
+          <div class="term-body">
+            <div class="mascot-row">
+              <div class="mascot" id="mascot" aria-hidden="true">🦀</div>
+              <div class="mascot-line"><b id="mascotTitle">Ferris is watching.</b><span id="mascotText">No answer yet. The compiler waits.</span></div>
+            </div>
+            <div id="bossBar" class="boss-bar hidden">
+              <div class="bb-top"><span>the borrow checker</span><span id="bossHpLabel">5 / 5</span></div>
+              <div class="boss-hp"><div class="boss-hp-fill" id="bossHpFill"></div></div>
+            </div>
+            <div class="term-output" id="termOutput" aria-live="polite"></div>
+            <div class="explain hidden" id="explain">
+              <div class="explain-label">THE RULE</div>
+              <p id="explainText"></p>
+            </div>
+          </div>
+          <div class="term-foot">
+            <div class="timer-wrap hidden" id="timerWrap">
+              <div class="timer-label"><span>time until the checker strikes</span><span id="timerNum">30s</span></div>
+              <div class="timer-bar" id="timerBar"></div>
+            </div>
+            <button class="btn primary hidden" id="nextBtn">Next riddle <span class="arrow">→</span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- END -->
+    <section id="screen-end" class="screen">
+      <div class="end-wrap">
+        <div class="card end-card" id="endCard">
+          <div class="end-icon" id="endIcon">✓</div>
+          <div class="eyebrow" id="endEyebrow">DISTRICT CLEARED</div>
+          <h2 id="endTitle">The Stack Cell holds.</h2>
+          <p class="end-text" id="endText"></p>
+          <div class="end-stats" id="endStats"></div>
+          <div class="end-actions" id="endActions"></div>
+          <div class="end-note" id="endNote"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ANNEX -->
+    <section id="screen-annex" class="screen">
+      <div class="annex-head">
+        <div>
+          <div class="eyebrow">Field annex · beyond the compiler</div>
+          <h2>The Toolkit</h2>
+          <p class="map-sub">Rust is half the job. A good developer also drives the shell, bends Git to their will, and ships with habits that keep codebases alive. Browse <b>Git A–Z</b> and <b>Linux A–Z</b> like a field manual — search for a command, jump to a letter, and come back when a terminal bites.</p>
+        </div>
+        <button class="btn ghost sm" id="annexBackBtn">← Back</button>
+      </div>
+      <div class="annex-tabs" role="tablist" aria-label="Annex sections">
+        <button class="annex-tab active" role="tab" id="annexTabGit" aria-selected="true" aria-controls="annexGrid" data-annex-tab="git">GIT A–Z <span class="count">26</span></button>
+        <button class="annex-tab" role="tab" id="annexTabLinux" aria-selected="false" aria-controls="annexGrid" tabindex="-1" data-annex-tab="linux">LINUX A–Z <span class="count">26</span></button>
+      </div>
+      <div class="annex-tools">
+        <label class="annex-search">
+          <span class="sr-only">Search the annex</span>
+          <input id="annexSearch" type="search" placeholder="Search commands, flags and concepts…" autocomplete="off" spellcheck="false">
+          <span class="annex-slash" aria-hidden="true">/</span>
+        </label>
+        <div class="annex-letters" id="annexLetters" aria-label="Jump to a letter"></div>
+      </div>
+      <div class="annex-status" id="annexStatus" aria-live="polite"></div>
+      <div class="annex-grid" id="annexGrid" role="tabpanel" aria-labelledby="annexTabGit"></div>
+    </section>
+    <!-- ALGORITHM ATELIER -->
+    <section id="screen-algo" class="screen">
+      <div class="algo-head">
+        <div>
+          <div class="eyebrow">The Algorithm Atelier · fundamentals in motion</div>
+          <h2>Watch the idea move</h2>
+          <p class="map-sub">Algorithms are careful loops with an invariant. Pick a bench, step through it one move at a time, and watch comparisons, swaps and discarded candidates light up. Each bench ends with the Rust that does the same work — and the costs you should be able to say out loud.</p>
+        </div>
+        <button class="btn ghost sm" id="algoBackBtn">← Back</button>
+      </div>
+      <div class="algo-tabs" role="tablist" aria-label="Algorithm benches">
+        <button class="algo-tab active" role="tab" id="algoTabSort" aria-selected="true" aria-controls="algoPanelSort" data-algo-tab="sort">▦ SORTING BENCH <span class="count">5</span></button>
+        <button class="algo-tab" role="tab" id="algoTabBinary" aria-selected="false" aria-controls="algoPanelBinary" tabindex="-1" data-algo-tab="binary">⌕ BINARY SEARCH <span class="count">O(log n)</span></button>
+        <button class="algo-tab" role="tab" id="algoTabPointers" aria-selected="false" aria-controls="algoPanelPointers" tabindex="-1" data-algo-tab="pointers">↔ TWO POINTERS <span class="count">O(n)</span></button>
+      </div>
+
+      <div class="algo-panel active" id="algoPanelSort" role="tabpanel" aria-labelledby="algoTabSort">
+        <div class="algo-grid">
+          <div class="algo-stage card">
+            <div class="algo-chip-row" id="sortAlgoTabs" role="group" aria-label="Sorting algorithm">
+              <button class="algo-chip active" data-sort-algo="bubble">Bubble</button>
+              <button class="algo-chip" data-sort-algo="selection">Selection</button>
+              <button class="algo-chip" data-sort-algo="insertion">Insertion</button>
+              <button class="algo-chip" data-sort-algo="merge">Merge</button>
+              <button class="algo-chip" data-sort-algo="quick">Quick</button>
+            </div>
+            <div class="sort-bars" id="sortBars" role="img" aria-label="Sorting bar visualisation"></div>
+            <div class="algo-msg" id="sortMsg" aria-live="polite"></div>
+            <div class="algo-controls">
+              <button class="btn primary sm" id="sortPlayBtn">▶ Play</button>
+              <button class="btn sm" id="sortStepBtn">Step →</button>
+              <button class="btn sm ghost" id="sortShuffleBtn">Shuffle</button>
+              <button class="btn sm ghost" id="sortResetBtn">Reset</button>
+              <label class="algo-speed">Speed <input id="sortSpeed" type="range" min="1" max="3" value="2" aria-label="Sorting animation speed"></label>
+            </div>
+            <div class="algo-stats">
+              <span class="algo-stat"><b id="sortComps">0</b> comparisons</span>
+              <span class="algo-stat"><b id="sortWrites">0</b> <span id="sortWriteLabel">swaps</span></span>
+              <span class="algo-stat"><b id="sortProgress">1 / 1</b> steps</span>
+            </div>
+          </div>
+          <aside class="algo-side card">
+            <div class="algo-side-head">
+              <div>
+                <h3 id="sortTitle">Bubble sort</h3>
+                <p id="sortIdea"></p>
+              </div>
+              <span class="algo-big-o" id="sortBigO">O(n²)</span>
+            </div>
+            <div class="algo-facts" id="sortFacts"></div>
+            <div class="algo-code-label">Rust · the same idea</div>
+            <pre class="algo-code"><code id="sortCode"></code></pre>
+          </aside>
+        </div>
+      </div>
+
+      <div class="algo-panel" id="algoPanelBinary" role="tabpanel" aria-labelledby="algoTabBinary">
+        <div class="algo-grid">
+          <div class="algo-stage card">
+            <div class="algo-stage-head">
+              <label class="algo-target">Target
+                <select id="bsTarget" aria-label="Binary search target"></select>
+              </label>
+              <span class="algo-tagline">sorted slice · [3, 7, 11, 16, 22, 29, 35, 41, 48, 56]</span>
+            </div>
+            <div class="bs-bars" id="bsBars" role="img" aria-label="Binary search visualisation"></div>
+            <div class="algo-msg" id="bsMsg" aria-live="polite"></div>
+            <div class="algo-controls">
+              <button class="btn primary sm" id="bsPlayBtn">▶ Play</button>
+              <button class="btn sm" id="bsStepBtn">Step →</button>
+              <button class="btn sm ghost" id="bsResetBtn">Reset</button>
+            </div>
+            <div class="algo-stats">
+              <span class="algo-stat"><b id="bsComps">0</b> comparisons</span>
+              <span class="algo-stat"><b id="bsRange">0..10</b> probe range</span>
+              <span class="algo-stat"><b id="bsProgress">1 / 1</b> steps</span>
+            </div>
+          </div>
+          <aside class="algo-side card">
+            <div class="algo-side-head">
+              <div>
+                <h3>Binary search</h3>
+                <p>Halve a sorted range each probe. Keep the answer inside <code>lo..hi</code> — when the range is empty, the answer is <code>None</code> (and <code>lo</code> is the insertion point).</p>
+              </div>
+              <span class="algo-big-o">O(log n)</span>
+            </div>
+            <div class="algo-facts">
+              <div class="algo-fact"><span class="l">Best</span><span class="v">O(1)</span></div>
+              <div class="algo-fact"><span class="l">Average</span><span class="v">O(log n)</span></div>
+              <div class="algo-fact"><span class="l">Worst</span><span class="v">O(log n)</span></div>
+              <div class="algo-fact"><span class="l">Space</span><span class="v">O(1)</span></div>
+              <div class="algo-fact"><span class="l">Needs</span><span class="v">sorted data</span></div>
+              <div class="algo-fact"><span class="l">Bounds</span><span class="v">half-open [lo, hi)</span></div>
+            </div>
+            <div class="algo-code-label">Rust · the same idea</div>
+            <pre class="algo-code"><code id="bsCode"></code></pre>
+          </aside>
+        </div>
+      </div>
+
+      <div class="algo-panel" id="algoPanelPointers" role="tabpanel" aria-labelledby="algoTabPointers">
+        <div class="algo-grid">
+          <div class="algo-stage card">
+            <div class="algo-stage-head">
+              <label class="algo-target">Target sum
+                <select id="tpTarget" aria-label="Two pointers target sum"></select>
+              </label>
+              <span class="algo-tagline">sorted slice · [2, 5, 8, 12, 16, 21, 27, 35]</span>
+            </div>
+            <div class="tp-bars" id="tpBars" role="img" aria-label="Two pointers visualisation"></div>
+            <div class="algo-msg" id="tpMsg" aria-live="polite"></div>
+            <div class="algo-controls">
+              <button class="btn primary sm" id="tpPlayBtn">▶ Play</button>
+              <button class="btn sm" id="tpStepBtn">Step →</button>
+              <button class="btn sm ghost" id="tpResetBtn">Reset</button>
+            </div>
+            <div class="algo-stats">
+              <span class="algo-stat"><b id="tpComps">0</b> sums checked</span>
+              <span class="algo-stat"><b id="tpSum">—</b> current sum</span>
+              <span class="algo-stat"><b id="tpProgress">1 / 1</b> steps</span>
+            </div>
+          </div>
+          <aside class="algo-side card">
+            <div class="algo-side-head">
+              <div>
+                <h3>Two pointers</h3>
+                <p>On a sorted slice, start at both ends. If the sum is too small, retire the smallest value; if it is too large, retire the largest. One index disappears every step.</p>
+              </div>
+              <span class="algo-big-o">O(n)</span>
+            </div>
+            <div class="algo-facts">
+              <div class="algo-fact"><span class="l">Best</span><span class="v">O(1)</span></div>
+              <div class="algo-fact"><span class="l">Average</span><span class="v">O(n)</span></div>
+              <div class="algo-fact"><span class="l">Worst</span><span class="v">O(n)</span></div>
+              <div class="algo-fact"><span class="l">Space</span><span class="v">O(1)</span></div>
+              <div class="algo-fact"><span class="l">Needs</span><span class="v">sorted data</span></div>
+              <div class="algo-fact"><span class="l">Discard</span><span class="v">one index per step</span></div>
+            </div>
+            <div class="algo-code-label">Rust · the same idea</div>
+            <pre class="algo-code"><code id="tpCode"></code></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><span class="f-crab">🦀</span> ferrous — learn Rust by keeping the compiler happy</span>
+    <span>no gc · no data races · no mercy</span>
+  </footer>
+</div>
+
+<div class="modal hidden" id="notesModal" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <p>FIELD NOTES</p>
+        <h3 id="notesTitle">The rules of the borrow</h3>
+      </div>
+      <button class="modal-close" id="notesClose" aria-label="Close field notes">✕</button>
+    </div>
+    <div class="rules" id="rulesList"></div>
+    <div class="modal-foot">
+      <span class="hint">Want the long version? <a href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener">The Rust Book</a> is free.</span>
+      <button class="btn danger sm" id="resetBtn">Reset progress</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script defer src="js/core/dom.js"></script>
+<script defer src="js/core/store.js"></script>
+<script defer src="js/core/scoring.js"></script>
+<script defer src="js/core/audio.js"></script>
+<script defer src="js/core/effects.js"></script>
+<script defer src="js/core/playback.js"></script>
+<script defer src="js/data/chapters.js"></script>
+<script defer src="js/data/boss.js"></script>
+<script defer src="js/data/annex.js"></script>
+<script defer src="js/data/rules.js"></script>
+<script defer src="js/data/story.js"></script>
+<script defer src="js/features/algorithms.js"></script>
+<script defer src="js/features/algo-lab.js"></script>
+<script defer src="js/features/annex.js"></script>
+<script defer src="js/features/notes.js"></script>
+<script defer src="js/features/home.js"></script>
+<script defer src="js/features/hud.js"></script>
+<script defer src="js/features/game.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
