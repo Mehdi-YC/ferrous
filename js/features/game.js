@@ -467,7 +467,7 @@
         ui.endActions.innerHTML = `
           <button class="btn primary" id="endMapBtn">Back to the surface <span class="arrow">→</span></button>
           <button class="btn ghost" id="endReplayBtn">Replay the boss</button>
-          <button class="btn ghost" id="endAnnexBtn">Git + Linux annex</button>`;
+          <button class="btn ghost" id="endAnnexBtn">Git + Linux toolkit</button>`;
         ui.endNote.innerHTML = 'The compiler is still pedantic. <b>That is the point.</b>';
         qs('#endMapBtn', ui.endActions).addEventListener('click', onGoMap);
         qs('#endReplayBtn', ui.endActions).addEventListener('click', () => requestStart(BOSS));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FERROUS — a dungeon crawl through Rust (and the terminal)</title>
-<meta name="description" content="A long dungeon-crawl game through Rust — ownership, iterators, async, unsafe, Cargo, testing, craft and algorithms with visual labs — plus a searchable Git and Linux A–Z annex.">
+<meta name="description" content="A long dungeon-crawl game through Rust — ownership, iterators, async, unsafe, Cargo, testing, craft and algorithms with visual labs — plus a focused Git and Linux Q&A toolkit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2542c'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%23fff'%3EF.%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/game.css">
@@ -35,7 +35,7 @@
       </div>
       <button class="icon-btn" id="notesBtn" title="Field notes (rules cheat sheet)" aria-label="Open field notes">?</button>
       <button class="icon-btn algo-icon" id="algoBtn" title="Algorithm Atelier — visual fundamentals" aria-label="Toggle the Algorithm Atelier" aria-pressed="false">▦</button>
-      <button class="icon-btn annex-icon" id="annexBtn" title="Annex — Git &amp; Linux A–Z" aria-label="Toggle the Git and Linux annex">A–Z</button>
+      <button class="icon-btn annex-icon" id="annexBtn" title="Toolkit — essential Git &amp; Linux" aria-label="Toggle the Git and Linux toolkit">20%</button>
       <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
     </div>
   </header>
@@ -52,14 +52,14 @@
           <div class="hero-actions">
             <button class="btn primary" id="startBtn">Enter the dungeon <span class="arrow">→</span></button>
             <button class="btn ghost" id="algoHeroBtn">▦ Algorithm Atelier</button>
-            <button class="btn ghost" id="annexBtn2">Git + Linux annex</button>
+            <button class="btn ghost" id="annexBtn2">Git + Linux toolkit</button>
             <button class="btn ghost" id="notesBtn2">Read the field notes</button>
           </div>
           <div class="hero-meta">
             <div><span class="n" id="metaRiddles">158</span><span class="l">riddles</span></div>
             <div><span class="n" id="metaDistricts">20</span><span class="l">districts</span></div>
             <div><span class="n">1</span><span class="l">final boss</span></div>
-            <div><span class="n">A–Z</span><span class="l">Git + Linux annex</span></div>
+            <div><span class="n">20%</span><span class="l">Git + Linux toolkit</span></div>
             <div><span class="n">0</span><span class="l">garbage collectors</span></div>
           </div>
         </div>
@@ -98,7 +98,7 @@
         <div>
           <div class="eyebrow">The machine</div>
           <h2>Choose your descent</h2>
-          <p class="map-sub">Each district mixes <b>HOW</b> puzzles — run the compiler in your head, pick the line that breaks the build, or put the code back in order — with <b>WHY</b> puzzles about the rule underneath. Three hearts per run. Wrong answers teach; they don’t end you. When you want to see an idea move, the <button class="map-link" id="mapAlgoBtn" title="Open the Algorithm Atelier">Algorithm Atelier</button> steps through sorting, binary search and two pointers visually; when you need the tools around Rust, the <b>Annex</b> holds Git and Linux from A to Z.</p>
+          <p class="map-sub">Each district mixes <b>HOW</b> puzzles — run the compiler in your head, pick the line that breaks the build, or put the code back in order — with <b>WHY</b> puzzles about the rule underneath. Three hearts per run. Wrong answers teach; they don’t end you. When you want to see an idea move, the <button class="map-link" id="mapAlgoBtn" title="Open the Algorithm Atelier">Algorithm Atelier</button> steps through sorting, binary search and two pointers visually; when you need the tools around Rust, the <b>Toolkit</b> answers the Git and Linux questions you will ask every day.</p>
         </div>
         <div class="map-progress">
           <span class="mp-num" id="mapProgressNum">0 / 20 cleared</span>
@@ -188,26 +188,17 @@
     <section id="screen-annex" class="screen">
       <div class="annex-head">
         <div>
-          <div class="eyebrow">Field annex · beyond the compiler</div>
-          <h2>The Toolkit</h2>
-          <p class="map-sub">Rust is half the job. A good developer also drives the shell, bends Git to their will, and ships with habits that keep codebases alive. Browse <b>Git A–Z</b> and <b>Linux A–Z</b> like a field manual — search for a command, jump to a letter, and come back when a terminal bites.</p>
+          <div class="eyebrow">Field toolkit · beyond the compiler</div>
+          <h2>The 20% toolkit</h2>
+          <p class="map-sub">Eight questions each for Git and Linux — the moves you reach for 80% of the time. Answer first, then reveal the command.</p>
         </div>
         <button class="btn ghost sm" id="annexBackBtn">← Back</button>
       </div>
-      <div class="annex-tabs" role="tablist" aria-label="Annex sections">
-        <button class="annex-tab active" role="tab" id="annexTabGit" aria-selected="true" aria-controls="annexGrid" data-annex-tab="git">GIT A–Z <span class="count">26</span></button>
-        <button class="annex-tab" role="tab" id="annexTabLinux" aria-selected="false" aria-controls="annexGrid" tabindex="-1" data-annex-tab="linux">LINUX A–Z <span class="count">26</span></button>
+      <div class="annex-tabs" role="tablist" aria-label="Toolkit sections">
+        <button class="annex-tab active" role="tab" id="annexTabGit" aria-selected="true" aria-controls="annexList" data-annex-tab="git">Git <span class="count">8</span></button>
+        <button class="annex-tab" role="tab" id="annexTabLinux" aria-selected="false" aria-controls="annexList" tabindex="-1" data-annex-tab="linux">Linux <span class="count">8</span></button>
       </div>
-      <div class="annex-tools">
-        <label class="annex-search">
-          <span class="sr-only">Search the annex</span>
-          <input id="annexSearch" type="search" placeholder="Search commands, flags and concepts…" autocomplete="off" spellcheck="false">
-          <span class="annex-slash" aria-hidden="true">/</span>
-        </label>
-        <div class="annex-letters" id="annexLetters" aria-label="Jump to a letter"></div>
-      </div>
-      <div class="annex-status" id="annexStatus" aria-live="polite"></div>
-      <div class="annex-grid" id="annexGrid" role="tabpanel" aria-labelledby="annexTabGit"></div>
+      <div class="annex-list" id="annexList" role="tabpanel" aria-labelledby="annexTabGit"></div>
     </section>
     <!-- ALGORITHM ATELIER -->
     <section id="screen-algo" class="screen">

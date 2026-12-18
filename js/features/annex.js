@@ -1,6 +1,6 @@
 /* ============================================================
-   Git + Linux A–Z annex — searchable/lettered field manual.
-   Mounts on any container with the annex markup.
+   Git + Linux 20% toolkit — a short question-and-answer list.
+   Shows one tool at a time; each question reveals its command.
    ============================================================ */
 (function (root) {
   'use strict';
@@ -10,113 +10,75 @@
     const { qs, qsa, esc, inline } = utils;
     const refs = {
       backBtn: qs('#annexBackBtn', scope),
-      search: qs('#annexSearch', scope),
-      letters: qs('#annexLetters', scope),
-      status: qs('#annexStatus', scope),
-      grid: qs('#annexGrid', scope),
+      list: qs('#annexList', scope),
       tabs: qsa('.annex-tab', scope)
     };
 
-    const state = { tab: 'git', search: '', activeLetter: null };
+    const state = { tab: 'git', openId: null };
 
-    function searchText(entry) {
-      return [entry.letter, entry.title, entry.tag, ...entry.items.flat(), entry.tip || ''].join(' ').toLowerCase();
-    }
-
-    function renderGrid() {
+    function renderList() {
       const key = state.tab;
       const section = data[key];
-      const query = state.search.trim();
-      const q = query.toLowerCase();
-      const entries = section.entries;
-      const matches = q ? entries.filter(entry => searchText(entry).includes(q)) : entries;
-      const available = new Set(entries.map(entry => entry.letter));
 
-      refs.letters.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter =>
-        `<button class="annex-letter${state.activeLetter === letter ? ' active' : ''}" data-letter="${letter}" ${available.has(letter) ? '' : 'disabled'} aria-label="Jump to ${letter}">${letter}</button>`
-      ).join('');
-
-      refs.status.innerHTML = q
-        ? `<b>${matches.length}</b> of ${entries.length} entries match “${esc(query)}”`
-        : `Browse <b>${entries.length}</b> entries — ${esc(section.title)}`;
-
-      if (!matches.length) {
-        refs.grid.innerHTML = `<div class="annex-empty"><b>Nothing matches “${esc(query)}” in ${esc(section.label)}.</b><br>Try a shorter term — <code>rebase</code>, <code>port</code>, <code>find</code>, <code>permission</code> — or switch tab.</div>`;
-        return;
-      }
-
-      const primer = q ? '' : `
-        <div class="annex-primer">
-          <span class="ap-tag">Before A–Z · read this first</span>
-          <h3>${esc(section.primer.title)}</h3>
-          <ul>${section.primer.lines.map(line => `<li>${inline(line)}</li>`).join('')}</ul>
-        </div>`;
-
-      const cards = matches.map(entry => `
-        <article class="annex-card" id="annex-${key}-${entry.letter}">
-          <div class="annex-card-head">
-            <span class="annex-big" aria-hidden="true">${esc(entry.letter)}</span>
-            <div>
-              <h3>${esc(entry.title)}</h3>
-              <p class="annex-tag">${esc(entry.tag)}</p>
-            </div>
+      refs.list.innerHTML = section.questions.map((item, index) => {
+        const open = state.openId === item.id;
+        const buttonId = `annex-q-${key}-${item.id}`;
+        const answerId = `annex-a-${key}-${item.id}`;
+        const commands = Array.isArray(item.commands) ? item.commands : [item.commands];
+        return `<article class="annex-q${open ? ' open' : ''}">
+          <button class="annex-q-btn" type="button" id="${buttonId}" data-q-id="${esc(item.id)}" aria-expanded="${open}" aria-controls="${answerId}">
+            <span class="annex-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+            <span class="annex-question">${inline(item.q)}</span>
+            <span class="annex-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="annex-a" id="${answerId}" role="region" aria-labelledby="${buttonId}"${open ? '' : ' hidden'}>
+            <pre><code>${esc(commands.join('\n'))}</code></pre>
+            <p>${inline(item.a)}</p>
           </div>
-          <ul class="annex-items">
-            ${entry.items.map(([cmd, desc]) => `<li><code>${esc(cmd)}</code><span class="desc">${inline(desc)}</span></li>`).join('')}
-          </ul>
-          <p class="annex-tip"><b>Pro move</b>${inline(entry.tip)}</p>
-        </article>`).join('');
-
-      refs.grid.innerHTML = primer + cards;
+        </article>`;
+      }).join('');
     }
 
     function render() {
       refs.tabs.forEach(tab => {
-        const active = tab.dataset.annexTab === state.tab;
+        const key = tab.dataset.annexTab;
+        const active = key === state.tab;
         tab.classList.toggle('active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
         tab.tabIndex = active ? 0 : -1;
+        const count = tab.querySelector('.count');
+        if (count && data[key]) count.textContent = data[key].questions.length;
       });
-      refs.grid.setAttribute('aria-labelledby', state.tab === 'git' ? 'annexTabGit' : 'annexTabLinux');
-      renderGrid();
+      refs.list.setAttribute('aria-labelledby', state.tab === 'git' ? 'annexTabGit' : 'annexTabLinux');
+      renderList();
     }
 
     function switchTab(tabKey) {
       if (!data[tabKey] || state.tab === tabKey) return;
       state.tab = tabKey;
-      state.search = '';
-      state.activeLetter = null;
-      refs.search.value = '';
+      state.openId = null;
       render();
       sfx('click');
     }
 
-    function jumpToLetter(letter) {
-      if (!data[state.tab].entries.some(entry => entry.letter === letter)) return;
-      if (state.search) {
-        state.search = '';
-        refs.search.value = '';
-      }
-      state.activeLetter = letter;
-      renderGrid();
-      const target = document.getElementById(`annex-${state.tab}-${letter}`);
-      if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    function toggleQuestion(id) {
+      state.openId = state.openId === id ? null : id;
       sfx('click');
+      renderList();
+      const button = refs.list.querySelector(`.annex-q-btn[data-q-id="${id}"]`);
+      if (button) button.focus();
     }
 
     function prepare() {
-      state.search = '';
-      state.activeLetter = null;
-      refs.search.value = '';
+      state.openId = null;
       render();
     }
 
-    function focusSearch() {
-      refs.search.focus();
-      refs.search.select();
-    }
-
     refs.backBtn.addEventListener('click', onClose);
+    refs.list.addEventListener('click', event => {
+      const button = event.target.closest('.annex-q-btn');
+      if (button) toggleQuestion(button.dataset.qId);
+    });
     refs.tabs.forEach(tab => {
       tab.addEventListener('click', () => switchTab(tab.dataset.annexTab));
       tab.addEventListener('keydown', event => {
@@ -128,26 +90,19 @@
         switchTab(next.dataset.annexTab);
       });
     });
-    refs.search.addEventListener('input', () => {
-      state.search = refs.search.value;
-      state.activeLetter = null;
-      renderGrid();
-    });
-    refs.letters.addEventListener('click', event => {
-      const btn = event.target.closest('.annex-letter');
-      if (btn && !btn.disabled) jumpToLetter(btn.dataset.letter);
-    });
 
     return {
       prepare,
       render,
-      focusSearch,
       snapshot() {
+        const section = data[state.tab];
+        const item = section.questions.find(q => q.id === state.openId);
         return {
           tab: state.tab,
-          search: state.search,
-          activeLetter: state.activeLetter,
-          rendered: refs.grid.querySelectorAll('.annex-card').length
+          openId: state.openId,
+          openQuestion: item ? item.q : null,
+          rendered: refs.list.querySelectorAll('.annex-q').length,
+          expanded: refs.list.querySelectorAll('.annex-q-btn[aria-expanded="true"]').length
         };
       }
     };

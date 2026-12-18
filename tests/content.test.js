@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const CHAPTERS = require('../js/data/chapters.js');
 const BOSS = require('../js/data/boss.js');
 const RULES = require('../js/data/rules.js');
-const { GIT_AZ, LINUX_AZ, ANNEX } = require('../js/data/annex.js');
+const { GIT_QUESTIONS, LINUX_QUESTIONS, ANNEX } = require('../js/data/annex.js');
 const { WIN_TITLES, WIN_TEXTS } = require('../js/data/story.js');
 
 const strip = text => text.replace(/[`*]/g, '');
@@ -21,15 +21,39 @@ test('content shape matches the game curriculum', () => {
   assert.equal(RULES.length, 21);
   assert.equal(RULES[RULES.length - 1][0], 'THE COMPILER');
   assert.ok(RULES.some(([key]) => key === 'ALGORITHMS'));
-  assert.equal(GIT_AZ.length, 26);
-  assert.equal(LINUX_AZ.length, 26);
-  assert.equal(ANNEX.git.entries.length, 26);
-  assert.equal(ANNEX.linux.entries.length, 26);
+  assert.equal(GIT_QUESTIONS.length, 8);
+  assert.equal(LINUX_QUESTIONS.length, 8);
+  assert.equal(ANNEX.git.questions, GIT_QUESTIONS);
+  assert.equal(ANNEX.linux.questions, LINUX_QUESTIONS);
   CHAPTERS.forEach((ch, index) => {
     assert.equal(ch.n, index + 1, `district order at ${index}`);
     assert.ok(WIN_TITLES[ch.n], `missing win title for ${ch.n}`);
     assert.ok(WIN_TEXTS[ch.n], `missing win text for ${ch.n}`);
   });
+});
+
+test('annex toolkit stays small: 8 questions per tool with complete answers', () => {
+  assert.equal(ANNEX.git.label, 'Git');
+  assert.equal(ANNEX.linux.label, 'Linux');
+  for (const [key, section] of Object.entries(ANNEX)) {
+    const ids = new Set();
+    assert.equal(section.questions.length, 8, `${key} question count`);
+    section.questions.forEach((item, index) => {
+      const label = `${key}/${item.id || index}`;
+      assert.ok(item.id && /^[a-z-]+$/.test(item.id), `${label}: id`);
+      assert.ok(!ids.has(item.id), `${label}: duplicate id`);
+      ids.add(item.id);
+      assert.ok(item.q && item.q.trim().endsWith('?'), `${label}: question`);
+      assert.ok(item.a && item.a.length >= 40, `${label}: answer explanation`);
+      balanced(item.q, `${label}.q`);
+      balanced(item.a, `${label}.a`);
+      assert.ok(Array.isArray(item.commands) && item.commands.length >= 1, `${label}: commands`);
+      item.commands.forEach((cmd, ci) => {
+        assert.equal(typeof cmd, 'string', `${label}: command ${ci}`);
+        assert.ok(cmd.trim().length > 0, `${label}: empty command ${ci}`);
+      });
+    });
+  }
 });
 
 test('all 158 riddles are well-formed and ids are unique', () => {

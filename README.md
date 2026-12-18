@@ -1,7 +1,7 @@
 # FERROUS
 
 A 20-district Rust learning dungeon crawl plus a final boss, a visual Algorithm
-Atelier, and a searchable Git/Linux A–Z annex. Built with plain HTML, CSS, and
+Atelier, and a focused Git/Linux 20% Q&A toolkit. Built with plain HTML, CSS, and
 JavaScript: no framework, no package manager, no build step, and no external
 assets.
 
@@ -24,7 +24,7 @@ ferrous.html                  markup, meta tags, and asset tags only
 css/
   base.css                    tokens, reset, top bar, screens, buttons
   game.css                    hero, map, play screen, terminal, end, modal, toast
-  annex.css                   Git/Linux annex
+  annex.css                   Git/Linux Q&A toolkit
   algo.css                    Algorithm Atelier
   responsive.css              breakpoints
 js/
@@ -38,13 +38,13 @@ js/
   data/
     chapters.js               20 districts and their riddles
     boss.js                   final boss and its 10 riddles
-    annex.js                  Git A–Z, Linux A–Z, primers
+    annex.js                  8 Git + 8 Linux questions, commands, answers
     rules.js                  21 field-note rules
     story.js                  win titles and subtitles
   features/
     algorithms.js             pure sort / binary-search / two-pointer traces
     algo-lab.js               Atelier UI (three benches, tabs, transport)
-    annex.js                  annex search, letters, tabs
+    annex.js                  question reveal + tabs
     notes.js                  field notes modal
     home.js                   start screen and district map
     hud.js                    top-bar level, XP, streak, hearts, mute
@@ -77,8 +77,8 @@ Modules never reach for each other's internals.
   about the DOM; the Atelier renders their frames.
 - **Feature controllers** are factories that bind to a root element, receive
   services (`store`, `sfx`, `toast`, `utils`, callbacks), and expose a small
-  API. For example `createAnnex` returns `prepare`, `render`, `focusSearch`,
-  and `snapshot`; `createGame` returns `startChapter`, `stop`, `pauseTimer`,
+  API. For example `createAnnex` returns `prepare`, `render`, and `snapshot`;
+  `createGame` returns `startChapter`, `stop`, `pauseTimer`,
   `resumeTimer`, `handleKeydown`, and `getRun`.
 - **Overlay navigation** lives only in `js/app.js`. It records each overlay's
   return destination and whether a boss timer was paused, so nested paths like
@@ -116,7 +116,6 @@ for debugging and console QA.
 - `Enter` compiles an ordered program or advances after feedback.
 - `Escape` closes field notes first, then the annex, the Atelier, or returns to
   the map according to the active screen.
-- `/` focuses annex search.
 - `Space` toggles Atelier playback when focus is not on a control; arrow keys
   move between tabs.
 

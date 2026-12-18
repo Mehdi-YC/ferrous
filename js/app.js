@@ -265,19 +265,13 @@
   }
 
   function bindGlobalInput() {
-    const annexSearch = qs('#annexSearch');
-
     document.addEventListener('keydown', event => {
       if (notes.isOpen()) {
         if (event.key === 'Escape') notes.close();
         return;
       }
       if (screen === 'annex') {
-        if (event.key === 'Escape') { closeAnnex(); return; }
-        if (event.key === '/' && document.activeElement !== annexSearch) {
-          event.preventDefault();
-          annex.focusSearch();
-        }
+        if (event.key === 'Escape') closeAnnex();
         return;
       }
       if (screen === 'algo') {
