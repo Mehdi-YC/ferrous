@@ -39,7 +39,7 @@
   const SORT_ALGOS = {
     bubble: {
       name: 'Bubble sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Compare adjacent pairs and swap when out of order. Each pass bubbles the largest remaining value to the end; a pass with no swaps proves the slice is sorted.',
+      idea: 'Compare neighbours and swap when out of order. Each pass pushes the largest value to the end. A pass with no swaps means the slice is sorted.',
       facts: [['Best', 'O(n) early exit'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'Yes'], ['In place', 'Yes']],
       code: `fn bubble_sort(xs: &mut [i32]) {
       for end in (1..xs.len()).rev() {
@@ -56,7 +56,7 @@
     },
     selection: {
       name: 'Selection sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Scan the unsorted suffix for the smallest value and swap it into the next slot. Always about n²/2 comparisons, at most n−1 swaps — and those long jumps break stability.',
+      idea: 'Scan the unsorted suffix for the smallest value and swap it into place. About n²/2 comparisons, at most n−1 swaps — and unstable.',
       facts: [['Best', 'O(n²)'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'No'], ['In place', 'Yes']],
       code: `fn selection_sort(xs: &mut [i32]) {
       for i in 0..xs.len() {
@@ -70,7 +70,7 @@
     },
     insertion: {
       name: 'Insertion sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Grow a sorted prefix. Each new value swaps left while its neighbour is larger; sorted input costs one comparison per element, and equal values never cross.',
+      idea: 'Grow a sorted prefix. Swap each new value left while its neighbour is larger. Sorted input costs one comparison per element.',
       facts: [['Best', 'O(n)'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'Yes'], ['In place', 'Yes']],
       code: `fn insertion_sort(xs: &mut [i32]) {
       for i in 1..xs.len() {
@@ -84,7 +84,7 @@
     },
     merge: {
       name: 'Merge sort', bigO: 'O(n log n)', writeLabel: 'writes',
-      idea: 'Split the slice in half, sort each half, then merge the sorted runs by always taking the smaller front value. Ties take from the left half, which keeps equal keys in order.',
+      idea: 'Split, sort each half, and merge by taking the smaller front value. Ties take from the left half, keeping equal keys in order.',
       facts: [['Best', 'O(n log n)'], ['Average', 'O(n log n)'], ['Worst', 'O(n log n)'], ['Space', 'O(n)'], ['Stable', 'Yes'], ['In place', 'No']],
       code: `fn merge_sort(xs: &mut [i32]) {
       if xs.len() <= 1 { return; }
@@ -110,7 +110,7 @@
     },
     quick: {
       name: 'Quick sort', bigO: 'O(n²) worst', writeLabel: 'swaps',
-      idea: 'Partition around the last element (Lomuto). Smaller values swap to the left of the pivot, then the pivot drops into its final slot and both sides recurse. Sorted input with a last-element pivot is the trap.',
+      idea: 'Partition around the last element. Smaller values move left, then the pivot drops into place. Sorted input is the trap.',
       facts: [['Best', 'O(n log n)'], ['Average', 'O(n log n)'], ['Worst', 'O(n²)'], ['Space', 'O(log n) stack'], ['Stable', 'No'], ['In place', 'Yes']],
       code: `fn quick_sort(xs: &mut [i32]) {
       if xs.len() <= 1 { return; }

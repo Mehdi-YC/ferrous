@@ -458,7 +458,7 @@
         ui.endIcon.textContent = '👑';
         ui.endEyebrow.textContent = 'THE MACHINE IS QUIET';
         ui.endTitle.textContent = 'You are borrow-checked.';
-        ui.endText.innerHTML = inline('You moved values, lent references, folded iterators, traced algorithms by hand and in motion, survived async, mapped the ecosystem, and picked up the habits of an engineer — and the compiler let you pass. You did not memorize syntax. You learned to think in **ownership**, and you know the tools around the language. That is the part that transfers to every Rust program you will ever write.');
+        ui.endText.innerHTML = inline('You learned to think in **ownership**, traced algorithms by hand, and picked up the tools around Rust. The compiler let you pass.');
         ui.endStats.innerHTML = [
           statBox(state.xp, 'total xp'),
           statBox(state.bestStreak, 'best streak'),
@@ -491,7 +491,7 @@
             <button class="btn ghost" id="endMapBtn">Back to map</button>`;
           qs('#endNextBtn', ui.endActions).addEventListener('click', () => requestStart(next));
           qs('#endMapBtn', ui.endActions).addEventListener('click', onGoMap);
-          ui.endNote.innerHTML = `NEXT — <b>${esc(next.name)}</b>: ${esc(next.blurb)}`;
+          ui.endNote.innerHTML = `NEXT — <b>${esc(next.name)}</b>: ${inline(next.blurb)}`;
         } else {
           ui.endActions.innerHTML = `
             <button class="btn gold" id="endBossBtn">Face the Borrow Checker <span class="arrow">→</span></button>
@@ -505,8 +505,8 @@
         ui.endEyebrow.textContent = 'COMPILATION FAILED';
         ui.endTitle.textContent = chapter.boss ? 'The Borrow Checker survives.' : 'Out of hearts.';
         ui.endText.innerHTML = inline(chapter.boss
-          ? 'Ten riddles, and the checker is still standing. It does not gloat. It simply shows you the span and waits for you to read it.'
-          : 'The compiler stopped you before your program could. That is not a loss — it is the cheapest bug you will ever fix. Read the rule, then go again.');
+          ? 'Ten riddles, and the checker is still standing. Read the span, then try again.'
+          : 'The compiler stopped your program before it ran. That is the cheapest bug you will ever fix. Read the rule and try again.');
         ui.endStats.innerHTML = [
           statBox(`+${run.earned}`, 'xp earned'),
           statBox(`${accuracy}%`, 'accuracy'),

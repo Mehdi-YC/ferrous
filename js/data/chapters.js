@@ -14,7 +14,7 @@ return [
   {
     id: 'ownership', n: 1, icon: '=', name: 'The Stack Cell', tag: 'OWNERSHIP',
     accent: '#ff8f6b', glow: 'rgba(226,84,44,.16)',
-    blurb: 'Every value has exactly one owner. Learn to follow the moves, the drops, and the copies.',
+    blurb: 'Every value has one owner. Follow the moves, the drops, and the copies.',
     questions: [
       {
         id: 'own1', kind: 'how', title: 'The moved string',
@@ -121,7 +121,7 @@ println!("{s} and {t}");`,
   {
     id: 'borrowing', n: 2, icon: '&', name: 'The Reference Tavern', tag: 'BORROWING',
     accent: '#7cc4ff', glow: 'rgba(124,196,255,.13)',
-    blurb: 'Many readers, or one writer. Never both. The tavern’s only rule is older than the crab.',
+    blurb: 'Many readers, or one writer. Never both.',
     questions: [
       {
         id: 'bor1', kind: 'how', title: 'Many readers or one writer',
@@ -234,7 +234,7 @@ fn shout(s: ____) {
   {
     id: 'mutability', n: 3, icon: 'mut', name: 'The Forge', tag: 'MUTABILITY & STRUCTS',
     accent: '#ffc857', glow: 'rgba(255,200,87,.12)',
-    blurb: '`mut` is a promise, not a suggestion. Forge structs that change only when you mean it.',
+    blurb: '`mut` is a promise, not a suggestion. Build structs that change only when you mean it.',
     questions: [
       {
         id: 'mut1', kind: 'how', title: 'The immutable crab',
@@ -337,7 +337,7 @@ let b = &mut x;
   {
     id: 'enums', n: 4, icon: '=>', name: 'The Matchmaker’s Hall', tag: 'ENUMS & PATTERN MATCHING',
     accent: '#ff8fb3', glow: 'rgba(255,143,179,.12)',
-    blurb: 'A value is one of several shapes. Pattern matching takes it apart — and the compiler checks you handled every case.',
+    blurb: 'One value, many shapes. `match` takes it apart — and the compiler checks every case.',
     questions: [
       Q('enums1', 'how', 'The non-exhaustive match', 'rustc reports E0004: non-exhaustive patterns. Which line does the error point to?', [], 'A `match` must cover every variant of the enum. This one handles `Red` and `Green` but forgets `Yellow`, and there is no `_` catch-all. The compiler underlines the `match light` expression and names the missing variant. Add `Light::Yellow => "wait"` — or `_ => "unknown"` if you deliberately want a fallback.', {
         type: 'pick', answer: 4,
@@ -434,7 +434,7 @@ if let Shape::Rect { w, h } = s {
   {
     id: 'lifetimes', n: 5, icon: "'a", name: 'The Lifetime Caverns', tag: 'LIFETIMES',
     accent: '#c79bff', glow: 'rgba(199,155,255,.12)',
-    blurb: 'A reference may never outlive its data. The caverns only look dark until you draw the arrows.',
+    blurb: 'A reference may never outlive its data. Draw the arrows and the caverns light up.',
     questions: [
       {
         id: 'life1', kind: 'how', title: 'The missing lifetime',
@@ -543,7 +543,7 @@ struct Excerpt {
   {
     id: 'errors', n: 6, icon: '?', name: 'The Result Mines', tag: 'OPTION, RESULT & ?',
     accent: '#ff7b72', glow: 'rgba(255,123,114,.13)',
-    blurb: 'Failure is a value, not a surprise. Mine `Result` and `Option` for truth — and let `?` carry the boring part.',
+    blurb: 'Failure is a value, not a surprise. Mine `Result` and `Option`, and let `?` carry the rest.',
     questions: [
       Q('err1', 'how', 'The question mark', 'What does the `?` after `s.parse()` do when `s` is not a number?', [
         ['Returns `Err(ParseIntError)` from `double` early.', true],
@@ -628,7 +628,7 @@ let x = half(3).unwrap();`,
   {
     id: 'iterators', n: 7, icon: '»', name: 'The Iterator Loom', tag: 'COLLECTIONS & ITERATORS',
     accent: '#5fd7e5', glow: 'rgba(95,215,229,.11)',
-    blurb: 'Strings, vectors, maps, and lazy chains. Learn to weave data into pipelines the compiler turns into tight loops.',
+    blurb: 'Strings, vectors, maps, and lazy chains. Weave data into pipelines that compile to tight loops.',
     questions: [
       Q('iter1', 'how', 'The lazy pipeline', 'What does this program print?', [
         ['`[2, 4, 6]`', true],
@@ -716,7 +716,7 @@ println!("{}", counts["a"]);`,
   {
     id: 'iterators2', n: 8, icon: 'fold', name: 'The Deep Weave', tag: 'ITERATORS II · COMBINATORS',
     accent: '#58d6e6', glow: 'rgba(88,214,230,.11)',
-    blurb: 'Fold it, flatten it, zip it, stop it early. The adapters that turn a loop into a single declarative line.',
+    blurb: 'Fold it, flatten it, zip it, stop it early. One declarative line instead of a loop.',
     questions: [
       Q('deep1', 'how', 'The fold sum', 'What does this program print?', [
         ['`100`', true],
@@ -845,7 +845,7 @@ println!("{rev}");`,
   {
     id: 'iterators3', n: 9, icon: '↻', name: 'The Loom’s Edge', tag: 'ITERATORS III · CUSTOM & BORROWS',
     accent: '#4fb8d6', glow: 'rgba(79,184,214,.11)',
-    blurb: 'Build your own iterators, feed `for` loops with `IntoIterator`, and learn which collections you may touch while one is still borrowed.',
+    blurb: 'Build your own iterators, feed `for` loops, and learn what you may touch while borrowed.',
     questions: [
       Q('edge1', 'how', 'The countdown iterator', 'What does this program print?', [
         ['`[3, 2, 1]`', true],
@@ -981,7 +981,7 @@ impl IntoIterator for Deck {
   {
     id: 'traits', n: 10, icon: 'T', name: 'The Hall of Mirrors', tag: 'GENERICS & TRAITS',
     accent: '#8bd5ca', glow: 'rgba(139,213,202,.11)',
-    blurb: 'Write code once for many types. Traits are the contracts; generics are the mirrors that specialise at compile time.',
+    blurb: 'Write once for many types. Traits are the contracts; generics specialise at compile time.',
     questions: [
       Q('traits1', 'how', 'The comparison bound', 'Which trait bound fills the blank so `largest` compiles?', [
         ['`PartialOrd`', true],
@@ -1090,7 +1090,7 @@ impl fmt::Display for Point {
   {
     id: 'smart', n: 11, icon: 'Rc', name: 'The Box Room', tag: 'SMART POINTERS',
     accent: '#e0aaff', glow: 'rgba(224,170,255,.12)',
-    blurb: 'The heap, shared ownership, and mutation behind a shared reference. Power tools — with the safety notes still attached.',
+    blurb: 'The heap, shared ownership, and mutation behind a shared reference. Power tools, safety notes attached.',
     questions: [
       Q('smart1', 'how', 'The recursive enum', 'Why does this enum fail to compile, and what is the minimal fix?', [
         ['Wrap the recursive field: `Cons(i32, Box<List>)`.', true],
@@ -1172,7 +1172,7 @@ for v in &voices { println!("{}", v.speak()); }`,
   {
     id: 'macros', n: 12, icon: '!', name: 'The Macro Foundry', tag: 'CLOSURES, MACROS & MODULES',
     accent: '#a0e57a', glow: 'rgba(160,229,122,.1)',
-    blurb: 'Closures that capture, macros that write code, and modules that draw the lines. The tools for building your own abstractions.',
+    blurb: 'Closures that capture, macros that write code, and modules that draw the lines.',
     questions: [
       Q('macro1', 'how', 'The mutable closure', 'What does this program print?', [
         ['`2`', true],
@@ -1364,7 +1364,7 @@ println!("{}", rx.recv().unwrap());`,
     id: 'async', n: 14, icon: 'async', name: 'The Waiting Sea', tag: 'ASYNC RUST',
 
     accent: '#6fb8ff', glow: 'rgba(111,184,255,.11)',
-    blurb: 'Thousands of tasks waiting on I/O without thousands of threads. Futures are lazy, runtimes are chosen, and `.await` is where a task yields.',
+    blurb: 'Thousands of tasks on I/O without thousands of threads. Futures are lazy and `.await` yields.',
     questions: [
       Q('async1', 'how', 'The lazy future', 'What happens at `let fut = fetch();`?', [
         ['Nothing runs yet — calling an `async fn` returns a future that must be awaited or polled.', true],
@@ -1450,7 +1450,7 @@ tokio::spawn(task());`,
   {
     id: 'cargo', n: 15, icon: 'cargo', name: 'The Cargo Docks', tag: 'CARGO & CRATES',
     accent: '#ffc857', glow: 'rgba(255,200,87,.1)',
-    blurb: 'The shipyard of the Rust world: packages, dependencies, profiles, workspaces, and reproducible builds.',
+    blurb: 'The shipyard of Rust: packages, dependencies, profiles, workspaces, reproducible builds.',
     questions: [
       Q('cargo1', 'how', 'New project', 'Which command creates a new binary crate named `ferrous`?', [
         ['`cargo new ferrous`', true],
@@ -1525,7 +1525,7 @@ fn main() {
   {
     id: 'testing', n: 16, icon: 'test', name: 'The Trial Grounds', tag: 'TESTING, DOCS & TOOLING',
     accent: '#7ee0c3', glow: 'rgba(126,224,195,.1)',
-    blurb: 'Unit tests, integration tests, doc tests, lints and fast checks. The habits that keep a Rust codebase honest.',
+    blurb: 'Unit, integration, and doc tests, plus lints and fast checks. Keep the codebase honest.',
     questions: [
       Q('test1', 'how', 'One command', 'Which command runs unit tests, integration tests, and documentation examples?', [
         ['`cargo test`', true],
@@ -1606,7 +1606,7 @@ mod tests {
   {
     id: 'unsafe', n: 17, icon: 'unsafe', name: 'The Underworld', tag: 'UNSAFE RUST & FFI',
     accent: '#d0d6e2', glow: 'rgba(208,214,226,.08)',
-    blurb: 'The small, explicit basement where the compiler stops proving and you start promising. Know exactly what `unsafe` does — and does not — turn off.',
+    blurb: 'Where proving ends and promises begin. Know what `unsafe` does — and what it does not.',
     questions: [
       Q('unsafe1', 'how', 'What unsafe unlocks', 'Which set of abilities does an `unsafe` block actually enable?', [
         ['Dereference raw pointers, call unsafe functions, access or modify mutable statics, implement unsafe traits, and access union fields.', true],
@@ -1671,7 +1671,7 @@ fn main() {
   {
     id: 'ecosystem', n: 18, icon: 'crates', name: 'The Open Road', tag: 'THE RUST ECOSYSTEM',
     accent: '#ffb86b', glow: 'rgba(255,184,107,.1)',
-    blurb: 'You know the language. Now meet the crates and tools that real Rust projects are built from — and how to choose them well.',
+    blurb: 'The crates and tools real Rust projects are built from. Learn how to choose them well.',
     questions: [
       Q('eco1', 'how', 'Serialization', 'Which crate pair is the de-facto standard for serializing structs to JSON?', [
         ['`serde` + `serde_json`', true],
@@ -1750,7 +1750,7 @@ fn main() {
   {
     id: 'craft', n: 19, icon: '⚒', name: 'The Maker’s Bench', tag: 'RUST CRAFT · GOOD DEVELOPER HABITS',
     accent: '#ffd479', glow: 'rgba(255,212,121,.12)',
-    blurb: 'Compiling is the start. Debug calmly, measure before optimising, design APIs that are hard to misuse, and leave every codebase better than you found it.',
+    blurb: 'Debug calmly, measure before optimising, design APIs that are hard to misuse.',
     questions: [
       Q('craft1', 'how', 'The debug print', 'What does this program print to **stdout**?', [
         ['`5`', true],
@@ -1873,7 +1873,7 @@ println!("{first}");`,
   {
     id: 'algorithms', n: 20, icon: '▦', name: 'The Algorithm Atelier', tag: 'ALGORITHMS · FUNDAMENTALS IN MOTION',
     accent: '#6ee7a0', glow: 'rgba(110,231,160,.11)',
-    blurb: 'Sorting, binary search, two pointers and sliding windows — the loops you will meet everywhere, seen one move at a time with invariants and Rust to match.',
+    blurb: 'Sorting, binary search, two pointers, sliding windows — one move at a time, with Rust to match.',
     questions: [
       Q('alg1', 'how', 'The halving probe', 'What does this program print?', [
         ['`3`', true],

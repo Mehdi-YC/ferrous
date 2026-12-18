@@ -53,9 +53,21 @@
 
   let resetArmed = false;
   let resetArmTimer = null;
+  let notesPaused = null;
 
   /* ---------- components (callbacks are resolved at event time) ---------- */
-  const notes = F.createNotes({ root: document, rules: RULES, utils: F.dom });
+  const notes = F.createNotes({
+    root: document,
+    rules: RULES,
+    utils: F.dom,
+    onOpen: () => {
+      notesPaused = screen === 'play' ? game.pauseTimer() : null;
+    },
+    onClose: () => {
+      if (screen === 'play' && game.getRun() && notesPaused !== null) game.resumeTimer(notesPaused);
+      notesPaused = null;
+    }
+  });
 
   const annex = F.createAnnex({
     root: screens.annex,
@@ -116,11 +128,14 @@
     Object.entries(screens).forEach(([key, node]) => node.classList.toggle('active', key === name));
     const algoBtn = qs('#algoBtn');
     if (algoBtn) algoBtn.setAttribute('aria-pressed', name === 'algo' ? 'true' : 'false');
+    const annexBtn = qs('#annexBtn');
+    if (annexBtn) annexBtn.setAttribute('aria-pressed', name === 'annex' ? 'true' : 'false');
     hud.render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function resetOverlays() {
+    notesPaused = null;
     algoLab.stop();
     overlay.algo.returnTo = null;
     overlay.algo.paused = null;
@@ -222,6 +237,7 @@
     });
     qs('#algoHeroBtn').addEventListener('click', openAlgo);
     qs('#mapAlgoBtn').addEventListener('click', openAlgo);
+    qs('#mapAnnexBtn').addEventListener('click', openAnnex);
 
     const muteBtn = qs('#muteBtn');
     muteBtn.addEventListener('click', () => {
@@ -279,9 +295,17 @@
         const active = document.activeElement;
         const onControl = active && active !== document.body && active.closest &&
           active.closest('button, input, select, textarea, a, [role="button"], [role="tab"]');
+        const onField = active && active !== document.body && active.closest &&
+          active.closest('input, select, textarea, [contenteditable="true"]');
         if (event.key === ' ' && !onControl) {
           event.preventDefault();
           algoLab.togglePlayback();
+        } else if (event.key === 'ArrowRight' && !onField) {
+          event.preventDefault();
+          algoLab.stepNext();
+        } else if (event.key === 'ArrowLeft' && !onField) {
+          event.preventDefault();
+          algoLab.stepPrev();
         }
         return;
       }

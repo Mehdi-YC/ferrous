@@ -39,9 +39,10 @@
           .join('');
       }
 
-      refs.muteBtn.textContent = state.muted ? '🔇' : '🔊';
       refs.muteBtn.classList.toggle('off', state.muted);
-      refs.muteBtn.title = state.muted ? 'Sound off' : 'Sound on';
+      refs.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      refs.muteBtn.title = state.muted ? 'Unmute sound' : 'Mute sound';
+      refs.muteBtn.setAttribute('aria-label', state.muted ? 'Unmute sound' : 'Mute sound');
     }
 
     return { render };

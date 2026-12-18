@@ -30,10 +30,12 @@
       sortBars: qs('#sortBars', scope),
       sortMsg: qs('#sortMsg', scope),
       sortPlayBtn: qs('#sortPlayBtn', scope),
+      sortPrevBtn: qs('#sortPrevBtn', scope),
       sortStepBtn: qs('#sortStepBtn', scope),
       sortShuffleBtn: qs('#sortShuffleBtn', scope),
       sortResetBtn: qs('#sortResetBtn', scope),
       sortSpeed: qs('#sortSpeed', scope),
+      sortLegendWrite: qs('#sortLegendWrite', scope),
       sortComps: qs('#sortComps', scope),
       sortWrites: qs('#sortWrites', scope),
       sortWriteLabel: qs('#sortWriteLabel', scope),
@@ -47,6 +49,7 @@
       bsBars: qs('#bsBars', scope),
       bsMsg: qs('#bsMsg', scope),
       bsPlayBtn: qs('#bsPlayBtn', scope),
+      bsPrevBtn: qs('#bsPrevBtn', scope),
       bsStepBtn: qs('#bsStepBtn', scope),
       bsResetBtn: qs('#bsResetBtn', scope),
       bsComps: qs('#bsComps', scope),
@@ -57,6 +60,7 @@
       tpBars: qs('#tpBars', scope),
       tpMsg: qs('#tpMsg', scope),
       tpPlayBtn: qs('#tpPlayBtn', scope),
+      tpPrevBtn: qs('#tpPrevBtn', scope),
       tpStepBtn: qs('#tpStepBtn', scope),
       tpResetBtn: qs('#tpResetBtn', scope),
       tpComps: qs('#tpComps', scope),
@@ -101,6 +105,7 @@
       ).join('');
       refs.sortCode.innerHTML = highlight(meta.code.trim());
       refs.sortWriteLabel.textContent = meta.writeLabel;
+      if (refs.sortLegendWrite) refs.sortLegendWrite.textContent = meta.writeLabel;
       qsa('[data-sort-algo]', refs.sortAlgoTabs).forEach(btn =>
         btn.classList.toggle('active', btn.dataset.sortAlgo === state.sort.algo)
       );
@@ -317,6 +322,18 @@
       else if (tabKey === 'pointers') pointerPlayback.goTo(index);
     }
 
+    function activePlayer() {
+      if (state.tab === 'sort') return sortPlayback;
+      if (state.tab === 'binary') return binaryPlayback;
+      return pointerPlayback;
+    }
+
+    function stepNext() { activePlayer().step(); }
+    function stepPrev() {
+      const player = activePlayer();
+      player.goTo(player.frame - 1);
+    }
+
     /* ---------- events (owned by the component) ---------- */
     refs.backBtn.addEventListener('click', onClose);
 
@@ -337,6 +354,7 @@
       if (btn && btn.dataset.sortAlgo !== state.sort.algo) setSortAlgo(btn.dataset.sortAlgo);
     });
     refs.sortPlayBtn.addEventListener('click', () => sortPlayback.toggle());
+    refs.sortPrevBtn.addEventListener('click', () => sortPlayback.goTo(sortPlayback.frame - 1));
     refs.sortStepBtn.addEventListener('click', () => sortPlayback.step());
     refs.sortShuffleBtn.addEventListener('click', shuffleSort);
     refs.sortResetBtn.addEventListener('click', regenerateSort);
@@ -346,6 +364,7 @@
 
     refs.bsTarget.addEventListener('change', () => setBinaryTarget(refs.bsTarget.value));
     refs.bsPlayBtn.addEventListener('click', () => binaryPlayback.toggle());
+    refs.bsPrevBtn.addEventListener('click', () => binaryPlayback.goTo(binaryPlayback.frame - 1));
     refs.bsStepBtn.addEventListener('click', () => binaryPlayback.step());
     refs.bsResetBtn.addEventListener('click', () => {
       binaryPlayback.stop();
@@ -354,6 +373,7 @@
 
     refs.tpTarget.addEventListener('change', () => setPointerTarget(refs.tpTarget.value));
     refs.tpPlayBtn.addEventListener('click', () => pointerPlayback.toggle());
+    refs.tpPrevBtn.addEventListener('click', () => pointerPlayback.goTo(pointerPlayback.frame - 1));
     refs.tpStepBtn.addEventListener('click', () => pointerPlayback.step());
     refs.tpResetBtn.addEventListener('click', () => {
       pointerPlayback.stop();
@@ -403,6 +423,8 @@
       stop: stopAll,
       switchTab,
       togglePlayback,
+      stepPrev,
+      stepNext,
       goTo,
       snapshot,
       get tab() { return state.tab; }

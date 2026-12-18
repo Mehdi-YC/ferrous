@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FERROUS — a dungeon crawl through Rust (and the terminal)</title>
-<meta name="description" content="A long dungeon-crawl game through Rust — ownership, iterators, async, unsafe, Cargo, testing, craft and algorithms with visual labs — plus a focused Git and Linux Q&A toolkit.">
+<meta name="description" content="A twenty-district Rust dungeon crawl: read the code, spot what breaks, learn the rule — then face the Borrow Checker. Plus a Git/Linux toolkit and an Algorithm Atelier.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2542c'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%23fff'%3EF.%3C/text%3E%3C/svg%3E">
 <style data-source="css/base.css">
 *,*::before,*::after{box-sizing:border-box}
@@ -17,7 +17,7 @@
   --line-soft:#1f232c;
   --ink:#f3efe7;
   --muted:#98a1b1;
-  --dim:#687183;
+  --dim:#7e889b;
   --rust:#e2542c;
   --rust-2:#ff7a45;
   --gold:#ffc857;
@@ -71,25 +71,35 @@ a{color:var(--rust-2)}
 .brand .crab{font-size:26px;line-height:1;filter:drop-shadow(0 3px 10px rgba(226,84,44,.55));animation:float 5.5s ease-in-out infinite}
 .brand .wordmark{font-weight:800;font-size:17px;letter-spacing:.17em}
 .brand .wordmark span{color:var(--rust-2)}
-.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hud{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.hud-stats,.hud-tools{display:flex;align-items:center;gap:8px}
 .hud-pill{
   display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;border:1px solid var(--line-soft);
   background:rgba(19,22,28,.75);border-radius:10px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
 }
-.hud-pill .label{color:var(--dim);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
-.hud-pill .val{color:var(--ink);font-weight:700;font-size:12px}
+.hud-pill .label{color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.hud-pill .val{color:var(--ink);font-weight:700;font-size:12.5px}
 .xp-wrap{display:flex;align-items:center;gap:9px}
 .xp-track{width:74px;height:5px;border-radius:99px;background:#242833;overflow:hidden}
 .xp-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--rust),var(--gold));transition:width .6s cubic-bezier(.22,1,.36,1)}
 .hearts{display:flex;gap:2px;font-size:15px;line-height:1;color:var(--red);text-shadow:0 0 12px rgba(255,107,107,.35)}
 .hearts .lost{color:#3a3f4b;text-shadow:none}
 .streak-hot{color:var(--gold)!important;text-shadow:0 0 14px rgba(255,200,87,.35)}
-.icon-btn{
-  width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line-soft);
-  background:rgba(19,22,28,.75);color:var(--muted);cursor:pointer;font-size:14px;transition:.18s;
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn,.tool-btn{
+  height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;border:1px solid var(--line-soft);
+  background:rgba(19,22,28,.75);color:var(--muted);cursor:pointer;transition:border-color .18s,color .18s,background .18s;
+  -webkit-tap-highlight-color:transparent;
 }
-.icon-btn:hover{border-color:var(--line);color:var(--ink);background:var(--panel-2)}
-.icon-btn.off{opacity:.45}
+.icon-btn{width:38px;padding:0}
+.tool-btn{padding:0 12px;font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:.01em}
+.tool-btn:hover,.icon-btn:hover{border-color:var(--line);color:var(--ink);background:var(--panel-2)}
+.tool-btn[aria-pressed="true"]{border-color:rgba(226,84,44,.55);color:var(--ink);background:rgba(226,84,44,.12)}
+.tool-btn[aria-pressed="true"] .ic{color:var(--rust-2)}
+.sound-btn .ic-off{display:none}
+.sound-btn.off .ic-on{display:none}
+.sound-btn.off .ic-off{display:block}
+.sound-btn.off{color:var(--dim)}
 
 /* ---------- screens ---------- */
 .screen{display:none;padding-top:14px}
@@ -105,13 +115,14 @@ a{color:var(--rust-2)}
 }
 .btn:hover{transform:translateY(-2px);border-color:#3b4250;background:#1e222b}
 .btn:active{transform:translateY(0)}
+.btn .ic{width:16px;height:16px;opacity:.85}
+.btn.lg{padding:15px 24px;font-size:15px;border-radius:13px}
 .btn.primary{
-  border-color:#ff9b73;color:#200d06;
-  background:linear-gradient(135deg,#ff8b58 0%,#e2542c 55%,#c83b17 100%);
+  border-color:#ffb28f;color:#1a0a04;
+  background:linear-gradient(135deg,#ff9d6e 0%,#e85c30 55%,#d94a20 100%);
   box-shadow:0 10px 32px rgba(226,84,44,.26),inset 0 1px 0 rgba(255,255,255,.4);
-  text-shadow:0 1px 0 rgba(255,255,255,.2);
 }
-.btn.primary:hover{box-shadow:0 14px 42px rgba(226,84,44,.38),inset 0 1px 0 rgba(255,255,255,.45);border-color:#ffb28f}
+.btn.primary:hover{box-shadow:0 14px 42px rgba(226,84,44,.38),inset 0 1px 0 rgba(255,255,255,.45);border-color:#ffc09f}
 .btn.gold{border-color:#ffd88a;color:#241703;background:linear-gradient(135deg,#ffe29a,#ffc857 60%,#eaa42c);box-shadow:0 10px 32px rgba(255,200,87,.2)}
 .btn.danger{border-color:#7d3232;color:#ffb4b4;background:#2a1618}
 .btn.danger:hover{background:#361b1e;border-color:#a34444}
@@ -125,23 +136,23 @@ a{color:var(--rust-2)}
 <style data-source="css/game.css">
 /* ---------- hero ---------- */
 .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;min-height:calc(100vh - 190px);padding:24px 0 44px}
-.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--rust-2);display:flex;align-items:center;gap:10px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--rust-2);display:flex;align-items:center;gap:10px}
 .eyebrow::before{content:"";width:26px;height:1px;background:var(--rust);display:inline-block}
 .hero h1{
-  margin:14px 0 0;font-size:clamp(68px,10.4vw,132px);line-height:.84;letter-spacing:-.055em;font-weight:800;
-  background:linear-gradient(115deg,#fff7ef 0%,#ffd7c2 38%,var(--rust-2) 72%,#b73612 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 18px 48px rgba(226,84,44,.18));
+  margin:0;font-size:clamp(68px,10.4vw,132px);line-height:.84;letter-spacing:-.05em;font-weight:800;
+  color:#ffefe5;
 }
-.hero h1 .dot{color:var(--gold);-webkit-text-fill-color:var(--gold);text-shadow:0 0 30px rgba(255,200,87,.4)}
-.tagline{margin-top:18px;font-size:clamp(19px,2.1vw,24px);font-weight:600;color:#f7e9df;letter-spacing:-.015em}
-.hero-copy{margin-top:14px;max-width:520px;color:var(--muted);font-size:15.5px;line-height:1.65}
+.hero h1 .dot{color:var(--gold)}
+.tagline{margin-top:16px;font-size:clamp(19px,2.1vw,24px);font-weight:600;color:#f7e9df;letter-spacing:-.015em}
+.hero-copy{margin-top:12px;max-width:500px;color:var(--muted);font-size:15.5px;line-height:1.65}
 .hero-copy b{color:var(--ink);font-weight:600}
-.hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:30px}
-.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid var(--line-soft)}
+.hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:28px}
+.hero-tools{display:flex;flex-wrap:wrap;gap:8px}
+.hero-tools .btn{padding:11px 14px;font-size:13px;border-radius:11px;gap:8px}
+.hero-meta{display:flex;gap:14px 22px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid var(--line-soft)}
 .hero-meta div{display:flex;flex-direction:column;gap:3px}
 .hero-meta .n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
-.hero-meta .l{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.hero-meta .l{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .hero-visual{position:relative}
 .hero-terminal{
   position:relative;border:1px solid #2c313c;border-radius:16px;background:linear-gradient(180deg,#101319,#0a0c10);
@@ -155,16 +166,15 @@ a{color:var(--rust-2)}
 .term-head{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.018)}
 .term-dot{width:9px;height:9px;border-radius:50%;background:#3a3f4b;display:inline-block}
 .term-dot.r{background:#ff5f56}.term-dot.y{background:#ffbd2e}.term-dot.g{background:#27c93f}
-.term-name{margin-left:8px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em}
-.hero-terminal pre{margin:0;padding:20px 20px 24px;font-family:var(--mono);font-size:12.5px;line-height:1.8;white-space:pre-wrap;overflow:auto;color:#cdd4df}
+.term-name{margin-left:8px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em}
+.hero-terminal pre{margin:0;padding:20px 20px 22px;font-family:var(--mono);font-size:12.5px;line-height:1.8;white-space:pre-wrap;overflow:auto;color:#cdd4df}
 .hero-terminal .p{color:var(--green)}
 .hero-terminal .e{color:#ff8078}
 .hero-terminal .d{color:#596171}
 .hero-terminal .w{color:var(--gold)}
-.hero-terminal .cursor{display:inline-block;width:7px;height:14px;background:var(--rust-2);vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
 .hero-badge{
   position:absolute;right:-12px;bottom:-18px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;
-  background:#141821;border:1px solid #303644;box-shadow:0 18px 40px rgba(0,0,0,.5);font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  background:#141821;border:1px solid #303644;box-shadow:0 18px 40px rgba(0,0,0,.5);font-family:var(--mono);font-size:11px;color:var(--muted);
   transform:rotate(1.4deg);
 }
 .hero-badge .crab{font-size:22px}
@@ -176,15 +186,19 @@ a{color:var(--rust-2)}
 
 /* ---------- map ---------- */
 .map-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px 0 26px}
-.map-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:12px}
-.map-sub{color:var(--muted);font-size:14px;margin-top:10px;max-width:520px;line-height:1.55}
-.map-link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.map-head > div:first-child{max-width:560px}
+.map-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:0}
+.map-sub{color:var(--muted);font-size:14.5px;margin-top:10px;max-width:560px;line-height:1.55}
+.map-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.map-link{background:none;border:0;padding:0;font:inherit;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.map-link::after{content:" →";text-decoration:none;display:inline-block}
 .map-link:hover{color:#c6ffe2}
 .map-progress{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .map-progress .mp-num{font-family:var(--mono);font-size:13px;color:var(--ink)}
-.map-progress .mp-label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.map-progress .mp-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .map-track{width:180px;height:5px;border-radius:99px;background:#232732;overflow:hidden;margin-top:4px}
 .map-fill{height:100%;background:linear-gradient(90deg,var(--rust),var(--gold));border-radius:99px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.map-continue{margin-top:8px}
 .chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .chapter-card{
   position:relative;overflow:hidden;text-align:left;padding:22px;border-radius:16px;border:1px solid var(--line);
@@ -200,13 +214,13 @@ a{color:var(--rust-2)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
 }
 .chapter-icon.long{font-size:12px;letter-spacing:-.02em}
-.cc-status{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:6px;border:1px solid var(--line);color:var(--dim);background:rgba(0,0,0,.2)}
+.cc-status{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:6px;border:1px solid var(--line);color:var(--dim);background:rgba(0,0,0,.2);white-space:nowrap}
 .cc-status.current{color:var(--rust-2);border-color:rgba(226,84,44,.45);background:rgba(226,84,44,.09)}
 .cc-status.cleared{color:var(--green);border-color:rgba(110,231,160,.35);background:rgba(110,231,160,.07)}
 .chapter-card h3{font-size:19px;letter-spacing:-.02em;position:relative;z-index:1;margin-top:2px}
-.chapter-card .cc-tag{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--accent,var(--rust-2));text-transform:uppercase;position:relative;z-index:1}
+.chapter-card .cc-tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--accent,var(--rust-2));text-transform:uppercase;position:relative;z-index:1}
 .chapter-card .cc-blurb{color:var(--muted);font-size:13px;line-height:1.55;position:relative;z-index:1;flex:1}
-.cc-meta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:10px;color:var(--dim);position:relative;z-index:1;border-top:1px solid var(--line-soft);padding-top:12px;margin-top:2px}
+.cc-meta{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--dim);position:relative;z-index:1;border-top:1px solid var(--line-soft);padding-top:12px;margin-top:2px}
 .cc-meta .kind-how{color:var(--blue)}.cc-meta .kind-why{color:var(--gold)}
 .chapter-card:focus-visible{outline:2px solid var(--rust-2);outline-offset:3px}
 .chapter-card.locked{cursor:not-allowed;opacity:.5;filter:saturate(.4)}
@@ -228,10 +242,10 @@ a{color:var(--rust-2)}
 .play-head-left{display:flex;align-items:center;gap:14px;min-width:0}
 .back-btn{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--muted);padding:9px 12px;border-radius:9px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:.18s}
 .back-btn:hover{color:var(--ink);border-color:#3c4351;background:var(--panel)}
-.play-title .eyebrow{font-size:9px}
+.play-title .eyebrow{font-size:11px}
 .play-title h2{font-size:22px;letter-spacing:-.025em;margin-top:4px}
 .play-progress{display:flex;align-items:center;gap:14px}
-.q-counter{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;white-space:nowrap}
+.q-counter{font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.08em;white-space:nowrap}
 .dots{display:flex;gap:5px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#2c313c;display:block;transition:.25s}
 .dots i.done{background:var(--rust)}
@@ -242,11 +256,11 @@ a{color:var(--rust-2)}
 .card{background:linear-gradient(170deg,#151920 0%,#101319 100%);border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.32)}
 .challenge{padding:26px 26px 28px;min-height:520px;display:flex;flex-direction:column}
 .challenge-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.badge{font-family:var(--mono);font-size:9px;letter-spacing:.16em;font-weight:700;padding:5px 8px;border-radius:5px;border:1px solid}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.12em;font-weight:700;padding:4px 7px;border-radius:5px;border:1px solid}
 .badge.how{color:var(--blue);border-color:rgba(124,196,255,.35);background:rgba(124,196,255,.08)}
 .badge.why{color:var(--gold);border-color:rgba(255,200,87,.35);background:rgba(255,200,87,.08)}
 .badge.boss{color:#ff9a86;border-color:rgba(226,84,44,.5);background:rgba(226,84,44,.12)}
-.q-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.q-title{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .prompt{font-size:18px;line-height:1.55;letter-spacing:-.012em;color:#eee8df;max-width:680px}
 .prompt code, .explain code, .option code, .end-text code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;color:#ffd9c8}
 .code{margin:18px 0 20px;padding:17px 19px;background:#090b0f;border:1px solid #232833;border-radius:12px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.75;white-space:pre;tab-size:2;color:#d4dae5;box-shadow:inset 0 2px 20px rgba(0,0,0,.35)}
@@ -277,7 +291,7 @@ a{color:var(--rust-2)}
 .options.pick-lines{gap:2px;margin-top:18px;background:#090b0f;border:1px solid #232833;border-radius:12px;padding:10px 8px;box-shadow:inset 0 2px 20px rgba(0,0,0,.35)}
 .pick-line{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:7px;padding:7px 10px;font-family:var(--mono);font-size:13px;line-height:1.6;color:#d4dae5;cursor:pointer;transition:.15s}
 .pick-line:hover:not(:disabled){background:#12161d;border-color:#2d3441}
-.pick-line .ln{flex:none;width:20px;text-align:right;color:#566072;user-select:none}
+.pick-line .ln{flex:none;width:20px;text-align:right;color:var(--dim);user-select:none}
 .pick-line code{font-family:inherit;white-space:pre;overflow-x:auto;flex:1;min-width:0}
 .pick-line .mark{flex:none;width:14px;text-align:center;font-family:var(--mono);font-weight:700;opacity:0}
 .pick-line.correct{background:rgba(110,231,160,.09);border-color:rgba(110,231,160,.5)}
@@ -286,10 +300,10 @@ a{color:var(--rust-2)}
 .pick-line.wrong .mark{opacity:1;color:var(--red)}
 .pick-line.dim{opacity:.45}
 .pick-line:disabled{cursor:default}
-.pick-hint{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;line-height:1.9;text-transform:uppercase;color:var(--dim);margin-top:10px;padding:0 6px 2px}
-.pick-hint code{display:inline-block;text-transform:none;letter-spacing:0;color:#cfd5df;background:rgba(255,255,255,.04);border:1px solid #232833;border-radius:4px;padding:1px 5px;font-size:11px;margin:1px 0}
+.pick-hint{font-family:var(--mono);font-size:11px;letter-spacing:.06em;line-height:1.9;text-transform:uppercase;color:var(--dim);margin-top:10px;padding:0 6px 2px}
+.pick-hint code{display:inline-block;text-transform:none;letter-spacing:0;color:#cfd5df;background:rgba(255,255,255,.04);border:1px solid #232833;border-radius:4px;padding:1px 5px;font-size:11.5px;margin:1px 0}
 .options.order-wrap{gap:9px;margin-top:16px}
-.order-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.order-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:2px}
 .order-tray,.order-bank{display:flex;flex-direction:column;gap:6px}
 .order-tray{padding:9px;border:1px dashed #333b48;border-radius:12px;background:#0a0c10}
 .order-empty{font-family:var(--mono);font-size:11px;color:var(--dim);padding:8px 4px}
@@ -303,9 +317,9 @@ a{color:var(--rust-2)}
 .order-token.dim{opacity:.4}
 .order-token:disabled{cursor:default}
 .order-tools{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
-.challenge-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.challenge-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .challenge-foot .kbd{display:inline-flex;gap:4px;align-items:center}
-kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #333946;border-bottom-width:2px;border-radius:4px;background:#151922;color:var(--muted)}
+kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border:1px solid #3a4150;border-bottom-width:2px;border-radius:4px;background:#151922;color:var(--ink)}
 
 /* ---------- terminal panel ---------- */
 .terminal{position:sticky;top:86px;overflow:hidden;background:linear-gradient(180deg,#0e1116,#090b0f);border-color:#282e39}
@@ -316,26 +330,26 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .mascot.happy{animation:hop .5s ease}
 .mascot.sad{animation:droop .5s ease}
 .mascot.angry{animation:shake .45s ease}
-.mascot-line{font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.5}
-.mascot-line b{color:var(--ink);display:block;font-size:11px;margin-bottom:2px}
-.term-output{font-family:var(--mono);font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#aeb7c5;min-height:122px;max-height:210px;overflow:auto;padding:10px 0 0;border-top:1px dashed #232833}
+.mascot-line{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.5}
+.mascot-line b{color:var(--ink);display:block;font-size:12.5px;margin-bottom:2px}
+.term-output{font-family:var(--mono);font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#aeb7c5;min-height:122px;max-height:210px;overflow:auto;padding:10px 0 0;border-top:1px dashed #232833}
 .term-output .t-prompt{color:var(--green)}
-.term-output .t-dim{color:#5f6878}
+.term-output .t-dim{color:#7e889b}
 .term-output .t-err{color:#ff8078}
 .term-output .t-ok{color:var(--green)}
 .term-output .t-warn{color:var(--gold)}
 .term-output .t-msg{color:#d7deea}
 .explain{border-left:2px solid var(--rust);background:rgba(226,84,44,.055);padding:10px 13px;border-radius:0 8px 8px 0;animation:slideIn .35s ease both}
-.explain-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:var(--gold);margin-bottom:5px}
-.explain p{font-size:12.5px;line-height:1.6;color:#cfd4dd}
+.explain-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--gold);margin-bottom:5px}
+.explain p{font-size:13px;line-height:1.6;color:#cfd4dd}
 .term-foot{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
 .term-foot .btn{width:100%}
 .timer-wrap{height:7px;border-radius:99px;background:#232833;overflow:hidden;position:relative}
 .timer-bar{height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transition:width .1s linear,background .3s}
 .timer-bar.low{background:linear-gradient(90deg,var(--gold),var(--red));animation:pulseBar .6s ease-in-out infinite}
-.timer-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.timer-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
 .boss-bar{display:flex;flex-direction:column;gap:5px;margin-top:2px}
-.boss-bar .bb-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#ff9a86}
+.boss-bar .bb-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ff9a86}
 .boss-hp{height:9px;border-radius:99px;background:#2a191b;overflow:hidden;border:1px solid #3d2023}
 .boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#ff5f56,#e2542c);transition:width .45s cubic-bezier(.22,1,.36,1);box-shadow:0 0 14px rgba(255,95,86,.4)}
 
@@ -351,9 +365,9 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 24px;position:relative}
 .end-stat{padding:12px 8px;border:1px solid var(--line-soft);border-radius:10px;background:rgba(0,0,0,.18)}
 .end-stat .n{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink)}
-.end-stat .l{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.end-stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:3px}
 .end-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;position:relative}
-.end-note{margin-top:18px;font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.06em;position:relative}
+.end-note{margin-top:18px;font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.04em;line-height:1.6;position:relative}
 .end-note b{color:var(--gold);font-weight:500}
 
 /* ---------- modal / toast / confetti ---------- */
@@ -361,17 +375,17 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .modal-card{width:100%;max-width:620px;max-height:86vh;overflow:auto;background:linear-gradient(170deg,#171b22,#0e1116);border:1px solid #343a47;border-radius:18px;padding:26px 28px;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:popIn .25s cubic-bezier(.22,1,.36,1) both}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
 .modal-head h3{font-size:24px;letter-spacing:-.03em}
-.modal-head p{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--rust-2);margin-bottom:5px}
+.modal-head p{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rust-2);margin-bottom:5px}
 .modal-close{background:none;border:1px solid var(--line);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;flex:none;font-size:15px}
 .modal-close:hover{color:var(--ink);border-color:#414958}
 .rules{display:flex;flex-direction:column;gap:0}
 .rule{padding:13px 0;border-top:1px solid var(--line-soft);display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:start}
 .rule:first-child{border-top:0}
-.rule .rk{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.04em;padding-top:2px}
-.rule p{font-size:12.5px;line-height:1.55;color:#c7ceda}
+.rule .rk{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.03em;padding-top:2px;line-height:1.5}
+.rule p{font-size:13px;line-height:1.55;color:#c7ceda}
 .rule code{font-family:var(--mono);font-size:.88em;color:#ffd9c8;background:rgba(255,255,255,.05);padding:1px 4px;border-radius:3px}
 .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
-.modal-foot .hint{font-size:11px;color:var(--dim)}
+.modal-foot .hint{font-size:12px;color:var(--dim)}
 .modal-foot .hint a{color:var(--muted)}
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:150;
@@ -381,12 +395,11 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .toast.show{opacity:1;transform:translate(-50%,0)}
 #confetti{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden}
 .confetti-bit{position:absolute;top:-24px;width:7px;height:13px;border-radius:1px;animation:confettiFall linear forwards}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:44px;padding-top:18px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#4f5765}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:44px;padding-top:18px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .footer .f-crab{color:var(--rust-2)}
 
 /* ---------- animations ---------- */
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
@@ -396,26 +409,27 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 @keyframes scan{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
 @keyframes pulseBar{0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes confettiFall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(var(--dx,0),105vh,0) rotate(var(--rot,540deg))}}
+.chapter-card .cc-blurb code,.end-note code{font-family:var(--mono);font-size:.9em;color:#ffd9c8;background:rgba(255,255,255,.055);border:1px solid #262c36;border-radius:4px;padding:1px 4px}
 
 </style>
 <style data-source="css/annex.css">
 /* ---------- annex ---------- */
-.icon-btn.annex-icon{width:46px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:-.02em}
 .annex-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px 0 18px}
-.annex-head > div{max-width:780px}
-.annex-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:12px}
-.annex-head .map-sub{max-width:700px}
+.annex-head > div{max-width:640px}
+.annex-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:0}
+.annex-head .map-sub{max-width:600px}
 .annex-head .btn{flex:none}
 .annex-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
-.annex-tab{display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.18s}
+.annex-tab{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.18s}
 .annex-tab:hover{border-color:#3d4453;color:var(--ink);background:var(--panel-2)}
 .annex-tab.active{border-color:#ffd88a;color:#241703;background:linear-gradient(135deg,#ffe29a,#ffc857 60%,#eaa42c);box-shadow:0 8px 26px rgba(255,200,87,.16)}
-.annex-tab .count{font-size:8.5px;letter-spacing:.04em;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--dim)}
+.annex-tab .count{font-size:11px;letter-spacing:.02em;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--dim)}
 .annex-tab.active .count{background:rgba(36,23,3,.16);color:#241703}
 .annex-list{max-width:860px;border-top:1px solid var(--line)}
 .annex-q{border-bottom:1px solid var(--line)}
-.annex-q-btn{width:100%;display:flex;align-items:flex-start;gap:14px;padding:19px 4px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
-.annex-num{flex:none;width:22px;padding-top:2px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--muted)}
+.annex-q-btn{width:100%;display:flex;align-items:flex-start;gap:14px;padding:19px 4px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;border-radius:10px}
+.annex-q-btn:focus-visible{outline:1px solid rgba(255,200,87,.55);outline-offset:-2px}
+.annex-num{flex:none;width:24px;padding-top:3px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim)}
 .annex-question{flex:1;font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.01em;transition:color .18s}
 .annex-q-btn:hover .annex-question,.annex-q.open .annex-question{color:var(--gold)}
 .annex-toggle{position:relative;flex:none;width:20px;height:20px;margin-top:1px;border:1px solid var(--line);border-radius:6px;transition:border-color .18s,background .18s}
@@ -425,28 +439,37 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .annex-q.open .annex-toggle{border-color:rgba(226,84,44,.6);background:rgba(226,84,44,.12)}
 .annex-q.open .annex-toggle::before,.annex-q.open .annex-toggle::after{background:var(--rust-2)}
 .annex-q.open .annex-toggle::after{transform:translate(-50%,-50%) rotate(0deg);opacity:0}
-.annex-a{padding:0 4px 20px 40px;max-width:720px}
+.annex-a{padding:0 4px 20px 42px;max-width:680px}
 .annex-a[hidden]{display:none}
-.annex-a pre{margin:0 0 10px;padding:12px 14px;border:1px solid #242a34;border-radius:10px;background:#090b0f;overflow-x:auto}
-.annex-a pre code{font-family:var(--mono);font-size:12px;line-height:1.7;color:#ffe0d3;white-space:pre}
-.annex-a p{font-size:12.5px;line-height:1.65;color:var(--muted)}
+.annex-cmd{margin:0 0 12px}
+.annex-cmd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.annex-cmd-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#141821;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.02em;cursor:pointer;transition:border-color .18s,color .18s,background .18s}
+.copy-btn .ic{width:14px;height:14px}
+.copy-btn:hover{border-color:#414958;color:var(--ink);background:var(--panel-2)}
+.copy-btn.copied{color:var(--green);border-color:rgba(110,231,160,.45);background:rgba(110,231,160,.08)}
+.annex-a pre{margin:0;padding:12px 14px;border:1px solid #242a34;border-radius:10px;background:#090b0f;overflow-x:auto}
+.annex-a pre code{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#ffe0d3;white-space:pre}
+.annex-a p{font-size:13px;line-height:1.65;color:var(--muted);max-width:64ch}
 .annex-a p code{padding:1px 5px;border:1px solid #262c36;border-radius:4px;background:rgba(255,255,255,.04);font-family:var(--mono);font-size:.9em;color:#ffd9c8;overflow-wrap:anywhere}
 
 </style>
 <style data-source="css/algo.css">
 /* ---------- algorithm atelier ---------- */
-.icon-btn.algo-icon{font-family:var(--mono);font-size:15px;font-weight:700}
 .algo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px 0 18px}
-.algo-head > div{max-width:820px}
-.algo-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:12px}
-.algo-head .map-sub{max-width:780px}
+.algo-head > div{max-width:620px}
+.algo-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.035em;line-height:1;margin-top:0}
+.algo-head .map-sub{max-width:600px}
 .algo-head .btn{flex:none}
-.algo-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
-.algo-tab{display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.18s;text-align:left}
+.algo-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 16px}
+.algo-tab{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.18s;text-align:left}
+.algo-tab .ic{width:14px;height:14px}
 .algo-tab:hover{border-color:#3d4453;color:var(--ink);background:var(--panel-2)}
 .algo-tab.active{border-color:#9af2c3;color:#042115;background:linear-gradient(135deg,#c6ffe2,#6ee7a0 60%,#2fae74);box-shadow:0 8px 26px rgba(110,231,160,.16)}
-.algo-tab .count{font-size:8.5px;letter-spacing:.04em;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--dim)}
+.algo-tab .count{font-size:11px;letter-spacing:.02em;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.07);color:var(--dim)}
 .algo-tab.active .count{background:rgba(4,33,21,.16);color:#042115}
+.algo-keys{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.algo-keys kbd{margin-left:4px}
 .algo-panel{display:none}
 .algo-panel.active{display:block;animation:screenIn .35s cubic-bezier(.22,1,.36,1) both}
 .algo-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.8fr);gap:16px;align-items:start}
@@ -454,7 +477,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .algo-stage{padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px}
 .algo-side{padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px}
 .algo-chip-row{display:flex;gap:7px;flex-wrap:wrap}
-.algo-chip{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0e1116;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.16s}
+.algo-chip{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#0e1116;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.16s}
 .algo-chip:hover{border-color:#3d4453;color:var(--ink)}
 .algo-chip.active{border-color:rgba(110,231,160,.6);color:var(--green);background:rgba(110,231,160,.09);box-shadow:0 0 0 1px rgba(110,231,160,.08) inset}
 .sort-bars{display:flex;align-items:flex-end;gap:8px;height:250px;padding:14px 12px 12px;border:1px solid var(--line-soft);border-radius:13px;background:linear-gradient(180deg,#0a0d12,#0c0f15);overflow:hidden}
@@ -465,6 +488,10 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .sort-bar.pivot{background:linear-gradient(180deg,#d9b1ff,#8a55d9);box-shadow:0 0 22px rgba(199,155,255,.38)}
 .sort-bar.sorted{background:linear-gradient(180deg,#9af2c3,#3fbf83);box-shadow:0 0 16px rgba(110,231,160,.22)}
 .sort-bar.compare span,.sort-bar.swap span,.sort-bar.pivot span,.sort-bar.sorted span{color:#08111a}
+.algo-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:-4px;padding:0 2px}
+.algo-legend span{display:inline-flex;align-items:center;gap:6px}
+.algo-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.lg-compare i{background:#63a9ee}.lg-swap i{background:#f5c45e}.lg-pivot i{background:#b184ea}.lg-sorted i{background:#5fd698}
 .bs-bars,.tp-bars{display:flex;align-items:flex-end;gap:7px;height:250px;padding:14px 12px 10px;border:1px solid var(--line-soft);border-radius:13px;background:linear-gradient(180deg,#0a0d12,#0c0f15)}
 .viz-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:4px;align-items:center;transition:opacity .22s}
 .viz-track{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end}
@@ -483,35 +510,35 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 .viz-col.at-mid .viz-bar{background:linear-gradient(180deg,#ffe29a,#e9a92c);color:#241703;box-shadow:0 0 22px rgba(255,200,87,.36)}
 .viz-col.found .viz-bar{background:linear-gradient(180deg,#9af2c3,#3fbf83);color:#052317;box-shadow:0 0 24px rgba(110,231,160,.4)}
 .viz-col.insert .viz-bar{outline:2px dashed var(--gold);outline-offset:2px}
-.algo-msg{min-height:46px;padding:10px 13px;border:1px solid var(--line-soft);border-radius:10px;background:#0b0e13;font-family:var(--mono);font-size:11px;line-height:1.65;color:#cfd6e2;display:flex;align-items:center}
+.algo-msg{min-height:46px;padding:10px 13px;border:1px solid var(--line-soft);border-radius:10px;background:#0b0e13;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:#cfd6e2;display:flex;align-items:center}
 .algo-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.algo-speed{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.algo-speed{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .algo-speed input{width:92px;accent-color:var(--green);cursor:pointer}
 .algo-stats{display:flex;gap:8px;flex-wrap:wrap}
-.algo-stat{font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line-soft);border-radius:8px;padding:6px 9px;background:rgba(0,0,0,.14)}
-.algo-stat b{color:var(--ink);font-size:11px;margin-right:3px}
+.algo-stat{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line-soft);border-radius:8px;padding:6px 9px;background:rgba(0,0,0,.14)}
+.algo-stat b{color:var(--ink);font-size:11.5px;margin-right:3px}
 .algo-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.algo-target{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.algo-target select{height:34px;border-radius:8px;border:1px solid var(--line);background:#0d1015;color:var(--ink);font-family:var(--mono);font-size:11px;padding:0 9px;outline:none;cursor:pointer}
+.algo-target{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.algo-target select{height:34px;border-radius:8px;border:1px solid var(--line);background:#0d1015;color:var(--ink);font-family:var(--mono);font-size:11.5px;padding:0 9px;outline:none;cursor:pointer}
 .algo-target select:focus-visible{border-color:rgba(226,84,44,.65);box-shadow:0 0 0 3px rgba(226,84,44,.1)}
-.algo-tagline{font-family:var(--mono);font-size:9.5px;color:var(--dim);letter-spacing:.02em;line-height:1.5}
+.algo-tagline{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.02em;line-height:1.5}
 .algo-side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .algo-side-head h3{font-size:20px;letter-spacing:-.025em;line-height:1.15}
-.algo-side-head p{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:6px}
-.algo-big-o{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:7px;border:1px solid rgba(110,231,160,.35);color:var(--green);background:rgba(110,231,160,.07);white-space:nowrap;flex:none}
+.algo-side-head p{font-size:13px;line-height:1.55;color:var(--muted);margin-top:6px}
+.algo-big-o{font-family:var(--mono);font-size:11px;font-weight:700;padding:4px 7px;border-radius:7px;border:1px solid rgba(110,231,160,.35);color:var(--green);background:rgba(110,231,160,.07);white-space:nowrap;flex:none}
 .algo-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .algo-fact{border:1px solid var(--line-soft);border-radius:8px;padding:7px 9px;background:rgba(0,0,0,.14);min-width:0}
-.algo-fact .l{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
-.algo-fact .v{font-family:var(--mono);font-size:10.5px;color:var(--ink);white-space:normal}
-.algo-code-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:-6px}
-.algo-code{margin:0;padding:13px 14px;background:#090b0f;border:1px solid #232833;border-radius:11px;overflow:auto;font-family:var(--mono);font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;color:#d4dae5;box-shadow:inset 0 2px 20px rgba(0,0,0,.35)}
+.algo-fact .l{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.algo-fact .v{font-family:var(--mono);font-size:11px;color:var(--ink);white-space:normal}
+.algo-code-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:-6px}
+.algo-code{margin:0;padding:13px 14px;background:#090b0f;border:1px solid #232833;border-radius:11px;overflow:auto;font-family:var(--mono);font-size:11.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;color:#d4dae5;box-shadow:inset 0 2px 20px rgba(0,0,0,.35)}
 .algo-code code{font-family:inherit}
 
 </style>
 <style data-source="css/responsive.css">
 /* ---------- responsive ---------- */
 @media(max-width:980px){
-  .hero{grid-template-columns:1fr;gap:40px;min-height:0;padding:20px 0 54px}
+  .hero{grid-template-columns:1fr;gap:38px;min-height:0;padding:20px 0 54px}
   .hero-visual{max-width:620px}
   .hero h1{font-size:clamp(66px,15vw,118px)}
   .play-grid{grid-template-columns:minmax(0,1fr)}
@@ -521,22 +548,36 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 }
 @media(max-width:720px){
   #app{padding:0 16px 30px}
-  .topbar{padding:10px 0 8px;gap:8px}
-  .brand{gap:7px;padding:2px}
+  .topbar{
+    display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand stats mute" "tools tools tools";
+    align-items:center;gap:8px;padding:10px 0 8px;
+  }
+  .brand{grid-area:brand;gap:7px;padding:2px}
   .brand .crab{font-size:22px}
   .brand .wordmark{font-size:12.5px;letter-spacing:.09em}
-  .hud{gap:4px}
-  .hud-pill{height:30px;padding:0 6px;gap:5px}
+  .hud{display:contents}
+  .hud-stats{grid-area:stats;justify-content:flex-end;gap:4px}
+  .hud-tools{grid-area:tools;gap:6px;width:100%}
+  .sound-btn{grid-area:mute;width:38px;height:38px}
+  .hud-pill{height:34px;padding:0 6px;gap:4px}
   .hud-pill .label{display:none}
-  .hud-pill .val{font-size:11px}
-  .xp-track{width:32px}
+  .hud-pill .val{font-size:12px}
+  .xp-track{width:26px}
   .hearts{font-size:13px;gap:1px}
-  .icon-btn{width:30px;height:30px;font-size:12px}
-  .hero{padding-top:8px}
+  .tool-btn{flex:1;height:38px;padding:0 8px;font-size:12px;gap:6px}
+  .icon-btn{width:38px;height:38px}
+  .hero{padding-top:4px;gap:32px}
+  .tagline{font-size:19px}
   .hero-copy{font-size:14.5px}
-  .hero-meta{gap:18px}
-  .map-head{padding:22px 0 18px}
-  .map-progress{align-items:flex-start;text-align:left}
+  .hero-actions{width:100%;align-items:stretch}
+  .hero-actions > .btn.primary{width:100%}
+  .hero-tools{display:none}
+  .hero-meta{gap:12px 20px}
+  .map-head{padding:22px 0 18px;gap:16px}
+  .map-head > div:first-child{max-width:100%}
+  .map-progress{align-items:flex-start;text-align:left;width:100%}
+  .map-track{width:160px}
+  .map-continue{margin-top:4px}
   .chapter-grid{grid-template-columns:1fr}
   .chapter-card.boss{flex-direction:column;align-items:flex-start}
   .chapter-card.boss .cc-cta{width:100%}
@@ -547,7 +588,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
   .challenge{padding:20px 18px 22px}
   .prompt{font-size:16px}
   .code{font-size:11.5px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .challenge-foot{flex-wrap:wrap;gap:6px 12px;font-size:8.5px}
+  .challenge-foot{flex-wrap:wrap;gap:6px 12px;font-size:11px}
   .pick-line{font-size:12px;gap:8px;padding:6px 6px}
   .pick-line code{white-space:pre-wrap;overflow-wrap:anywhere}
   .order-token{font-size:11.5px;padding:6px 8px}
@@ -557,38 +598,38 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
   .end-stat .n{font-size:15px}
   .rule{grid-template-columns:1fr;gap:5px}
   .hero-badge{right:4px;bottom:-16px}
-  .footer{font-size:8px}
-  .icon-btn.annex-icon{width:34px;font-size:8px}
-  .icon-btn.algo-icon{font-size:13px}
+  .footer{font-size:10.5px}
   .annex-head{padding:22px 0 14px;gap:14px;align-items:flex-start}
   .annex-head .btn{width:100%}
   .annex-tabs{gap:6px}
-  .annex-tab{padding:9px 11px;font-size:9px}
+  .annex-tab{padding:9px 11px;font-size:11px}
   .annex-q-btn{padding:16px 2px;gap:12px}
-  .annex-num{width:20px}
+  .annex-num{width:22px}
   .annex-question{font-size:15px}
   .annex-a{padding:0 2px 18px 34px}
   .annex-a pre{padding:11px 12px}
-  .annex-a pre code{font-size:11.5px}
+  .annex-a pre code{font-size:12px}
   .algo-head{padding:22px 0 14px;gap:14px;align-items:flex-start}
   .algo-head .btn{width:100%}
   .algo-tabs{gap:6px}
-  .algo-tab{padding:9px 11px;font-size:9px}
+  .algo-tab{padding:9px 11px;font-size:11px}
+  .algo-keys{margin-left:0;width:100%;white-space:normal;flex-wrap:wrap;row-gap:4px}
   .algo-stage{padding:16px 14px 16px}
   .algo-side{padding:16px 15px 15px}
   .sort-bars{height:210px;gap:5px;padding:12px 9px 10px}
   .sort-bar span{font-size:8.5px;top:4px}
   .bs-bars,.tp-bars{height:220px;gap:4px;padding:12px 8px 8px}
   .viz-bar{font-size:8.5px;padding-top:4px}
-  .viz-chip{font-size:7px;padding:1px 2px}
+  .viz-chip{font-size:7.5px;padding:1px 2px}
   .algo-speed{margin-left:0;width:100%;justify-content:flex-start}
   .algo-speed input{flex:1;max-width:150px}
   .algo-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .algo-code{font-size:10.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .algo-code{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
 }
-@media(max-width:430px){
-  .topbar{flex-wrap:wrap;row-gap:6px;gap:8px}
-  .hud{flex:1 1 100%;justify-content:space-between}
+@media(max-width:380px){
+  #app{padding:0 12px 26px}
+  .brand .wordmark{font-size:11.5px;letter-spacing:.05em}
+  .xp-track{width:20px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
@@ -606,21 +647,37 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
       <span class="wordmark">FERROUS<span>.</span></span>
     </button>
     <div class="hud">
-      <div class="hud-pill xp-pill" title="Experience">
-        <span class="label">lvl</span>
-        <span class="val" id="levelVal">1</span>
-        <div class="xp-wrap"><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
+      <div class="hud-stats">
+        <div class="hud-pill xp-pill" title="Experience">
+          <span class="label">lvl</span>
+          <span class="val" id="levelVal">1</span>
+          <div class="xp-wrap"><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div></div>
+        </div>
+        <div class="hud-pill streak-pill" title="Answer streak">
+          <span aria-hidden="true">🔥</span><span class="val" id="streakVal">0</span>
+        </div>
+        <div class="hud-pill hearts-pill hidden" id="heartsPill" title="Compiler patience">
+          <div class="hearts" id="heartsHud"></div>
+        </div>
       </div>
-      <div class="hud-pill" title="Answer streak">
-        <span aria-hidden="true">🔥</span><span class="val" id="streakVal">0</span>
+      <div class="hud-tools" role="group" aria-label="Tools">
+        <button class="tool-btn" id="notesBtn" title="Field notes — the rules cheat sheet" aria-label="Field notes" aria-haspopup="dialog">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.6 4.3 6.8 3.8 4.5 4v10c2.3-.2 4.1.3 5.5 1.5 1.4-1.2 3.2-1.7 5.5-1.5V4c-2.3-.2-4.1.3-5.5 1.5Z"/><path d="M10 5.5v10"/></svg>
+          <span>Notes</span>
+        </button>
+        <button class="tool-btn" id="algoBtn" title="Algorithm Atelier — visual fundamentals" aria-label="Algorithm Atelier" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>
+          <span>Atelier</span>
+        </button>
+        <button class="tool-btn" id="annexBtn" title="Git + Linux toolkit — 8 questions each" aria-label="Git and Linux toolkit" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m6.5 8.5 2.5 2-2.5 2M10.5 12.5h3"/></svg>
+          <span>Toolkit</span>
+        </button>
       </div>
-      <div class="hud-pill hearts-pill hidden" id="heartsPill" title="Compiler patience">
-        <div class="hearts" id="heartsHud"></div>
-      </div>
-      <button class="icon-btn" id="notesBtn" title="Field notes (rules cheat sheet)" aria-label="Open field notes">?</button>
-      <button class="icon-btn algo-icon" id="algoBtn" title="Algorithm Atelier — visual fundamentals" aria-label="Toggle the Algorithm Atelier" aria-pressed="false">▦</button>
-      <button class="icon-btn annex-icon" id="annexBtn" title="Toolkit — essential Git &amp; Linux" aria-label="Toggle the Git and Linux toolkit">20%</button>
-      <button class="icon-btn" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn sound-btn" id="muteBtn" title="Sound on" aria-label="Mute sound" aria-pressed="false">
+        <svg class="ic ic-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3V5l-4 3h-3Z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.5 6.5 0 0 1 0 9"/></svg>
+        <svg class="ic ic-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3V5l-4 3h-3Z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+      </button>
     </div>
   </header>
 
@@ -629,15 +686,25 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
     <section id="screen-start" class="screen active">
       <div class="hero">
         <div class="hero-copy-wrap">
-          <div class="eyebrow">A dungeon crawl through the Rust compiler</div>
           <h1>FERROUS<span class="dot">.</span></h1>
           <p class="tagline">You are a small crab with a big borrow.</p>
-          <p class="hero-copy">Descend through twenty districts of the Rust machine — ownership, lifetimes, three floors of iterators, async, unsafe, Cargo, testing, the ecosystem, developer craft, and a visual Algorithm Atelier where sorting, binary search and two pointers move one step at a time. Read code like a compiler, pick the broken line, reorder the program, and learn <b>why</b> the rules exist — then face the one creature every Rustacean must eventually meet: <b>the Borrow Checker</b>.</p>
+          <p class="hero-copy">Twenty districts of Rust, then the Borrow Checker. Read the code, spot what breaks, and learn the rule.</p>
           <div class="hero-actions">
-            <button class="btn primary" id="startBtn">Enter the dungeon <span class="arrow">→</span></button>
-            <button class="btn ghost" id="algoHeroBtn">▦ Algorithm Atelier</button>
-            <button class="btn ghost" id="annexBtn2">Git + Linux toolkit</button>
-            <button class="btn ghost" id="notesBtn2">Read the field notes</button>
+            <button class="btn primary lg" id="startBtn">Enter the dungeon <span class="arrow">→</span></button>
+            <div class="hero-tools" role="group" aria-label="More ways to play">
+              <button class="btn ghost" id="algoHeroBtn">
+                <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>
+                Algorithm Atelier
+              </button>
+              <button class="btn ghost" id="annexBtn2">
+                <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m6.5 8.5 2.5 2-2.5 2M10.5 12.5h3"/></svg>
+                Git + Linux toolkit
+              </button>
+              <button class="btn ghost" id="notesBtn2">
+                <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.5C8.6 4.3 6.8 3.8 4.5 4v10c2.3-.2 4.1.3 5.5 1.5 1.4-1.2 3.2-1.7 5.5-1.5V4c-2.3-.2-4.1.3-5.5 1.5Z"/><path d="M10 5.5v10"/></svg>
+                Field notes
+              </button>
+            </div>
           </div>
           <div class="hero-meta">
             <div><span class="n" id="metaRiddles">158</span><span class="l">riddles</span></div>
@@ -664,12 +731,8 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
 <span class="d">2 |</span> let t = s;
 <span class="d">  |         - value moved here</span>
 <span class="d">3 |</span> println!("{s}");
-<span class="d">  |            </span><span class="e">^ value borrowed here after move</span>
-<span class="d">  |</span>
-<span class="w">  = note: move occurs because `s` has type `String`,</span>
-<span class="w">          which does not implement the `Copy` trait</span>
-<span class="d">error: could not compile `ferrous` (bin "ferrous")</span>
-<span class="p">$</span> <span class="cursor"></span></pre>
+<span class="d">  |          </span><span class="e">^ value borrowed here after move</span>
+<span class="e">error: could not compile `ferrous` (bin "ferrous")</span></pre>
           </div>
           <div class="hero-badge"><span class="crab">🦀</span><span>the compiler is <b>not</b> your enemy</span></div>
         </div>
@@ -680,14 +743,18 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
     <section id="screen-map" class="screen">
       <div class="map-head">
         <div>
-          <div class="eyebrow">The machine</div>
           <h2>Choose your descent</h2>
-          <p class="map-sub">Each district mixes <b>HOW</b> puzzles — run the compiler in your head, pick the line that breaks the build, or put the code back in order — with <b>WHY</b> puzzles about the rule underneath. Three hearts per run. Wrong answers teach; they don’t end you. When you want to see an idea move, the <button class="map-link" id="mapAlgoBtn" title="Open the Algorithm Atelier">Algorithm Atelier</button> steps through sorting, binary search and two pointers visually; when you need the tools around Rust, the <b>Toolkit</b> answers the Git and Linux questions you will ask every day.</p>
+          <p class="map-sub">HOW puzzles ask what the compiler does. WHY puzzles ask which rule applies. Wrong answers teach; you get three hearts per run.</p>
+          <div class="map-links">
+            <button class="map-link" id="mapAlgoBtn">Algorithm Atelier</button>
+            <button class="map-link" id="mapAnnexBtn">Git + Linux toolkit</button>
+          </div>
         </div>
         <div class="map-progress">
           <span class="mp-num" id="mapProgressNum">0 / 20 cleared</span>
           <span class="mp-label">districts</span>
           <div class="map-track"><div class="map-fill" id="mapFill"></div></div>
+          <button class="btn primary sm map-continue" id="mapContinueBtn">Start: The Stack Cell <span class="arrow">→</span></button>
         </div>
       </div>
       <div class="chapter-grid" id="chapterGrid"></div>
@@ -772,9 +839,8 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
     <section id="screen-annex" class="screen">
       <div class="annex-head">
         <div>
-          <div class="eyebrow">Field toolkit · beyond the compiler</div>
           <h2>The 20% toolkit</h2>
-          <p class="map-sub">Eight questions each for Git and Linux — the moves you reach for 80% of the time. Answer first, then reveal the command.</p>
+          <p class="map-sub">Eight Git and eight Linux questions — the commands you reach for 80% of the time. Answer first, then reveal.</p>
         </div>
         <button class="btn ghost sm" id="annexBackBtn">← Back</button>
       </div>
@@ -788,16 +854,19 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
     <section id="screen-algo" class="screen">
       <div class="algo-head">
         <div>
-          <div class="eyebrow">The Algorithm Atelier · fundamentals in motion</div>
           <h2>Watch the idea move</h2>
-          <p class="map-sub">Algorithms are careful loops with an invariant. Pick a bench, step through it one move at a time, and watch comparisons, swaps and discarded candidates light up. Each bench ends with the Rust that does the same work — and the costs you should be able to say out loud.</p>
+          <p class="map-sub">Pick a bench and step through it one move at a time. Each ends with the Rust that does the same work.</p>
         </div>
         <button class="btn ghost sm" id="algoBackBtn">← Back</button>
       </div>
       <div class="algo-tabs" role="tablist" aria-label="Algorithm benches">
-        <button class="algo-tab active" role="tab" id="algoTabSort" aria-selected="true" aria-controls="algoPanelSort" data-algo-tab="sort">▦ SORTING BENCH <span class="count">5</span></button>
-        <button class="algo-tab" role="tab" id="algoTabBinary" aria-selected="false" aria-controls="algoPanelBinary" tabindex="-1" data-algo-tab="binary">⌕ BINARY SEARCH <span class="count">O(log n)</span></button>
-        <button class="algo-tab" role="tab" id="algoTabPointers" aria-selected="false" aria-controls="algoPanelPointers" tabindex="-1" data-algo-tab="pointers">↔ TWO POINTERS <span class="count">O(n)</span></button>
+        <button class="algo-tab active" role="tab" id="algoTabSort" aria-selected="true" aria-controls="algoPanelSort" data-algo-tab="sort">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>
+          Sorting <span class="count">5</span>
+        </button>
+        <button class="algo-tab" role="tab" id="algoTabBinary" aria-selected="false" aria-controls="algoPanelBinary" tabindex="-1" data-algo-tab="binary">Binary search <span class="count">O(log n)</span></button>
+        <button class="algo-tab" role="tab" id="algoTabPointers" aria-selected="false" aria-controls="algoPanelPointers" tabindex="-1" data-algo-tab="pointers">Two pointers <span class="count">O(n)</span></button>
+        <span class="algo-keys"><kbd>space</kbd> play / pause <kbd>←</kbd><kbd>→</kbd> step</span>
       </div>
 
       <div class="algo-panel active" id="algoPanelSort" role="tabpanel" aria-labelledby="algoTabSort">
@@ -811,9 +880,16 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
               <button class="algo-chip" data-sort-algo="quick">Quick</button>
             </div>
             <div class="sort-bars" id="sortBars" role="img" aria-label="Sorting bar visualisation"></div>
+            <div class="algo-legend" aria-hidden="true">
+              <span class="lg-compare"><i></i>compare</span>
+              <span class="lg-swap"><i></i><span id="sortLegendWrite">swap</span></span>
+              <span class="lg-pivot"><i></i>pivot</span>
+              <span class="lg-sorted"><i></i>sorted</span>
+            </div>
             <div class="algo-msg" id="sortMsg" aria-live="polite"></div>
             <div class="algo-controls">
               <button class="btn primary sm" id="sortPlayBtn">▶ Play</button>
+              <button class="btn sm" id="sortPrevBtn" aria-label="Previous step">← Step</button>
               <button class="btn sm" id="sortStepBtn">Step →</button>
               <button class="btn sm ghost" id="sortShuffleBtn">Shuffle</button>
               <button class="btn sm ghost" id="sortResetBtn">Reset</button>
@@ -853,6 +929,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
             <div class="algo-msg" id="bsMsg" aria-live="polite"></div>
             <div class="algo-controls">
               <button class="btn primary sm" id="bsPlayBtn">▶ Play</button>
+              <button class="btn sm" id="bsPrevBtn" aria-label="Previous step">← Step</button>
               <button class="btn sm" id="bsStepBtn">Step →</button>
               <button class="btn sm ghost" id="bsResetBtn">Reset</button>
             </div>
@@ -866,7 +943,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
             <div class="algo-side-head">
               <div>
                 <h3>Binary search</h3>
-                <p>Halve a sorted range each probe. Keep the answer inside <code>lo..hi</code> — when the range is empty, the answer is <code>None</code> (and <code>lo</code> is the insertion point).</p>
+                <p>Halve a sorted range each probe. When the range is empty, the answer is <code>None</code> — and <code>lo</code> is the insertion point.</p>
               </div>
               <span class="algo-big-o">O(log n)</span>
             </div>
@@ -897,6 +974,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
             <div class="algo-msg" id="tpMsg" aria-live="polite"></div>
             <div class="algo-controls">
               <button class="btn primary sm" id="tpPlayBtn">▶ Play</button>
+              <button class="btn sm" id="tpPrevBtn" aria-label="Previous step">← Step</button>
               <button class="btn sm" id="tpStepBtn">Step →</button>
               <button class="btn sm ghost" id="tpResetBtn">Reset</button>
             </div>
@@ -910,7 +988,7 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
             <div class="algo-side-head">
               <div>
                 <h3>Two pointers</h3>
-                <p>On a sorted slice, start at both ends. If the sum is too small, retire the smallest value; if it is too large, retire the largest. One index disappears every step.</p>
+                <p>Start at both ends of a sorted slice. Sum too small? Move the left pointer up. Too large? Move the right pointer down. One index disappears per step.</p>
               </div>
               <span class="algo-big-o">O(n)</span>
             </div>
@@ -1006,7 +1084,31 @@ kbd{font-family:var(--mono);font-size:9px;padding:2px 5px;border:1px solid #3339
   const qs = (selector, scope = document) => scope.querySelector(selector);
   const qsa = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-  F.dom = { qs, qsa, esc, inline, highlight, shuffle, pad2 };
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+      return ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  F.dom = { qs, qsa, esc, inline, highlight, shuffle, pad2, copyText };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -1325,7 +1427,7 @@ return [
   {
     id: 'ownership', n: 1, icon: '=', name: 'The Stack Cell', tag: 'OWNERSHIP',
     accent: '#ff8f6b', glow: 'rgba(226,84,44,.16)',
-    blurb: 'Every value has exactly one owner. Learn to follow the moves, the drops, and the copies.',
+    blurb: 'Every value has one owner. Follow the moves, the drops, and the copies.',
     questions: [
       {
         id: 'own1', kind: 'how', title: 'The moved string',
@@ -1432,7 +1534,7 @@ println!("{s} and {t}");`,
   {
     id: 'borrowing', n: 2, icon: '&', name: 'The Reference Tavern', tag: 'BORROWING',
     accent: '#7cc4ff', glow: 'rgba(124,196,255,.13)',
-    blurb: 'Many readers, or one writer. Never both. The tavern’s only rule is older than the crab.',
+    blurb: 'Many readers, or one writer. Never both.',
     questions: [
       {
         id: 'bor1', kind: 'how', title: 'Many readers or one writer',
@@ -1545,7 +1647,7 @@ fn shout(s: ____) {
   {
     id: 'mutability', n: 3, icon: 'mut', name: 'The Forge', tag: 'MUTABILITY & STRUCTS',
     accent: '#ffc857', glow: 'rgba(255,200,87,.12)',
-    blurb: '`mut` is a promise, not a suggestion. Forge structs that change only when you mean it.',
+    blurb: '`mut` is a promise, not a suggestion. Build structs that change only when you mean it.',
     questions: [
       {
         id: 'mut1', kind: 'how', title: 'The immutable crab',
@@ -1648,7 +1750,7 @@ let b = &mut x;
   {
     id: 'enums', n: 4, icon: '=>', name: 'The Matchmaker’s Hall', tag: 'ENUMS & PATTERN MATCHING',
     accent: '#ff8fb3', glow: 'rgba(255,143,179,.12)',
-    blurb: 'A value is one of several shapes. Pattern matching takes it apart — and the compiler checks you handled every case.',
+    blurb: 'One value, many shapes. `match` takes it apart — and the compiler checks every case.',
     questions: [
       Q('enums1', 'how', 'The non-exhaustive match', 'rustc reports E0004: non-exhaustive patterns. Which line does the error point to?', [], 'A `match` must cover every variant of the enum. This one handles `Red` and `Green` but forgets `Yellow`, and there is no `_` catch-all. The compiler underlines the `match light` expression and names the missing variant. Add `Light::Yellow => "wait"` — or `_ => "unknown"` if you deliberately want a fallback.', {
         type: 'pick', answer: 4,
@@ -1745,7 +1847,7 @@ if let Shape::Rect { w, h } = s {
   {
     id: 'lifetimes', n: 5, icon: "'a", name: 'The Lifetime Caverns', tag: 'LIFETIMES',
     accent: '#c79bff', glow: 'rgba(199,155,255,.12)',
-    blurb: 'A reference may never outlive its data. The caverns only look dark until you draw the arrows.',
+    blurb: 'A reference may never outlive its data. Draw the arrows and the caverns light up.',
     questions: [
       {
         id: 'life1', kind: 'how', title: 'The missing lifetime',
@@ -1854,7 +1956,7 @@ struct Excerpt {
   {
     id: 'errors', n: 6, icon: '?', name: 'The Result Mines', tag: 'OPTION, RESULT & ?',
     accent: '#ff7b72', glow: 'rgba(255,123,114,.13)',
-    blurb: 'Failure is a value, not a surprise. Mine `Result` and `Option` for truth — and let `?` carry the boring part.',
+    blurb: 'Failure is a value, not a surprise. Mine `Result` and `Option`, and let `?` carry the rest.',
     questions: [
       Q('err1', 'how', 'The question mark', 'What does the `?` after `s.parse()` do when `s` is not a number?', [
         ['Returns `Err(ParseIntError)` from `double` early.', true],
@@ -1939,7 +2041,7 @@ let x = half(3).unwrap();`,
   {
     id: 'iterators', n: 7, icon: '»', name: 'The Iterator Loom', tag: 'COLLECTIONS & ITERATORS',
     accent: '#5fd7e5', glow: 'rgba(95,215,229,.11)',
-    blurb: 'Strings, vectors, maps, and lazy chains. Learn to weave data into pipelines the compiler turns into tight loops.',
+    blurb: 'Strings, vectors, maps, and lazy chains. Weave data into pipelines that compile to tight loops.',
     questions: [
       Q('iter1', 'how', 'The lazy pipeline', 'What does this program print?', [
         ['`[2, 4, 6]`', true],
@@ -2027,7 +2129,7 @@ println!("{}", counts["a"]);`,
   {
     id: 'iterators2', n: 8, icon: 'fold', name: 'The Deep Weave', tag: 'ITERATORS II · COMBINATORS',
     accent: '#58d6e6', glow: 'rgba(88,214,230,.11)',
-    blurb: 'Fold it, flatten it, zip it, stop it early. The adapters that turn a loop into a single declarative line.',
+    blurb: 'Fold it, flatten it, zip it, stop it early. One declarative line instead of a loop.',
     questions: [
       Q('deep1', 'how', 'The fold sum', 'What does this program print?', [
         ['`100`', true],
@@ -2156,7 +2258,7 @@ println!("{rev}");`,
   {
     id: 'iterators3', n: 9, icon: '↻', name: 'The Loom’s Edge', tag: 'ITERATORS III · CUSTOM & BORROWS',
     accent: '#4fb8d6', glow: 'rgba(79,184,214,.11)',
-    blurb: 'Build your own iterators, feed `for` loops with `IntoIterator`, and learn which collections you may touch while one is still borrowed.',
+    blurb: 'Build your own iterators, feed `for` loops, and learn what you may touch while borrowed.',
     questions: [
       Q('edge1', 'how', 'The countdown iterator', 'What does this program print?', [
         ['`[3, 2, 1]`', true],
@@ -2292,7 +2394,7 @@ impl IntoIterator for Deck {
   {
     id: 'traits', n: 10, icon: 'T', name: 'The Hall of Mirrors', tag: 'GENERICS & TRAITS',
     accent: '#8bd5ca', glow: 'rgba(139,213,202,.11)',
-    blurb: 'Write code once for many types. Traits are the contracts; generics are the mirrors that specialise at compile time.',
+    blurb: 'Write once for many types. Traits are the contracts; generics specialise at compile time.',
     questions: [
       Q('traits1', 'how', 'The comparison bound', 'Which trait bound fills the blank so `largest` compiles?', [
         ['`PartialOrd`', true],
@@ -2401,7 +2503,7 @@ impl fmt::Display for Point {
   {
     id: 'smart', n: 11, icon: 'Rc', name: 'The Box Room', tag: 'SMART POINTERS',
     accent: '#e0aaff', glow: 'rgba(224,170,255,.12)',
-    blurb: 'The heap, shared ownership, and mutation behind a shared reference. Power tools — with the safety notes still attached.',
+    blurb: 'The heap, shared ownership, and mutation behind a shared reference. Power tools, safety notes attached.',
     questions: [
       Q('smart1', 'how', 'The recursive enum', 'Why does this enum fail to compile, and what is the minimal fix?', [
         ['Wrap the recursive field: `Cons(i32, Box<List>)`.', true],
@@ -2483,7 +2585,7 @@ for v in &voices { println!("{}", v.speak()); }`,
   {
     id: 'macros', n: 12, icon: '!', name: 'The Macro Foundry', tag: 'CLOSURES, MACROS & MODULES',
     accent: '#a0e57a', glow: 'rgba(160,229,122,.1)',
-    blurb: 'Closures that capture, macros that write code, and modules that draw the lines. The tools for building your own abstractions.',
+    blurb: 'Closures that capture, macros that write code, and modules that draw the lines.',
     questions: [
       Q('macro1', 'how', 'The mutable closure', 'What does this program print?', [
         ['`2`', true],
@@ -2675,7 +2777,7 @@ println!("{}", rx.recv().unwrap());`,
     id: 'async', n: 14, icon: 'async', name: 'The Waiting Sea', tag: 'ASYNC RUST',
 
     accent: '#6fb8ff', glow: 'rgba(111,184,255,.11)',
-    blurb: 'Thousands of tasks waiting on I/O without thousands of threads. Futures are lazy, runtimes are chosen, and `.await` is where a task yields.',
+    blurb: 'Thousands of tasks on I/O without thousands of threads. Futures are lazy and `.await` yields.',
     questions: [
       Q('async1', 'how', 'The lazy future', 'What happens at `let fut = fetch();`?', [
         ['Nothing runs yet — calling an `async fn` returns a future that must be awaited or polled.', true],
@@ -2761,7 +2863,7 @@ tokio::spawn(task());`,
   {
     id: 'cargo', n: 15, icon: 'cargo', name: 'The Cargo Docks', tag: 'CARGO & CRATES',
     accent: '#ffc857', glow: 'rgba(255,200,87,.1)',
-    blurb: 'The shipyard of the Rust world: packages, dependencies, profiles, workspaces, and reproducible builds.',
+    blurb: 'The shipyard of Rust: packages, dependencies, profiles, workspaces, reproducible builds.',
     questions: [
       Q('cargo1', 'how', 'New project', 'Which command creates a new binary crate named `ferrous`?', [
         ['`cargo new ferrous`', true],
@@ -2836,7 +2938,7 @@ fn main() {
   {
     id: 'testing', n: 16, icon: 'test', name: 'The Trial Grounds', tag: 'TESTING, DOCS & TOOLING',
     accent: '#7ee0c3', glow: 'rgba(126,224,195,.1)',
-    blurb: 'Unit tests, integration tests, doc tests, lints and fast checks. The habits that keep a Rust codebase honest.',
+    blurb: 'Unit, integration, and doc tests, plus lints and fast checks. Keep the codebase honest.',
     questions: [
       Q('test1', 'how', 'One command', 'Which command runs unit tests, integration tests, and documentation examples?', [
         ['`cargo test`', true],
@@ -2917,7 +3019,7 @@ mod tests {
   {
     id: 'unsafe', n: 17, icon: 'unsafe', name: 'The Underworld', tag: 'UNSAFE RUST & FFI',
     accent: '#d0d6e2', glow: 'rgba(208,214,226,.08)',
-    blurb: 'The small, explicit basement where the compiler stops proving and you start promising. Know exactly what `unsafe` does — and does not — turn off.',
+    blurb: 'Where proving ends and promises begin. Know what `unsafe` does — and what it does not.',
     questions: [
       Q('unsafe1', 'how', 'What unsafe unlocks', 'Which set of abilities does an `unsafe` block actually enable?', [
         ['Dereference raw pointers, call unsafe functions, access or modify mutable statics, implement unsafe traits, and access union fields.', true],
@@ -2982,7 +3084,7 @@ fn main() {
   {
     id: 'ecosystem', n: 18, icon: 'crates', name: 'The Open Road', tag: 'THE RUST ECOSYSTEM',
     accent: '#ffb86b', glow: 'rgba(255,184,107,.1)',
-    blurb: 'You know the language. Now meet the crates and tools that real Rust projects are built from — and how to choose them well.',
+    blurb: 'The crates and tools real Rust projects are built from. Learn how to choose them well.',
     questions: [
       Q('eco1', 'how', 'Serialization', 'Which crate pair is the de-facto standard for serializing structs to JSON?', [
         ['`serde` + `serde_json`', true],
@@ -3061,7 +3163,7 @@ fn main() {
   {
     id: 'craft', n: 19, icon: '⚒', name: 'The Maker’s Bench', tag: 'RUST CRAFT · GOOD DEVELOPER HABITS',
     accent: '#ffd479', glow: 'rgba(255,212,121,.12)',
-    blurb: 'Compiling is the start. Debug calmly, measure before optimising, design APIs that are hard to misuse, and leave every codebase better than you found it.',
+    blurb: 'Debug calmly, measure before optimising, design APIs that are hard to misuse.',
     questions: [
       Q('craft1', 'how', 'The debug print', 'What does this program print to **stdout**?', [
         ['`5`', true],
@@ -3184,7 +3286,7 @@ println!("{first}");`,
   {
     id: 'algorithms', n: 20, icon: '▦', name: 'The Algorithm Atelier', tag: 'ALGORITHMS · FUNDAMENTALS IN MOTION',
     accent: '#6ee7a0', glow: 'rgba(110,231,160,.11)',
-    blurb: 'Sorting, binary search, two pointers and sliding windows — the loops you will meet everywhere, seen one move at a time with invariants and Rust to match.',
+    blurb: 'Sorting, binary search, two pointers, sliding windows — one move at a time, with Rust to match.',
     questions: [
       Q('alg1', 'how', 'The halving probe', 'What does this program print?', [
         ['`3`', true],
@@ -3754,26 +3856,26 @@ const WIN_TITLES = {
   20: 'The loops fall into place.'
 };
 const WIN_TEXTS = {
-  1: 'You followed the moves, respected the drops, and made `clone` mean something. The first district is behind you.',
-  2: 'Shared and mutable, kept apart. You now know the rule that makes Rust’s references safe without a runtime cost.',
-  3: 'Structs, receivers, and permissions. You can change a value only when you have the right to.',
-  4: 'Enums, matches, and exhaustive arms. You can model a choice and make the compiler prove you handled every case.',
-  5: 'Lifetimes are not spells. They are arrows between owners and borrowers — and you can draw them.',
-  6: 'No panics, no unwraps in the dark. You can carry failure in the type system and let `?` do the boring work.',
-  7: 'Lazy, composable, and zero-cost. You can turn a collection into a pipeline without writing a single index.',
-  8: 'Fold, flat_map, zip, take_while. You can see a pipeline as a state machine — and you know when a chain should stop.',
-  9: 'You built your own iterator, fed `for` loops with `IntoIterator`, and learned which collections you may touch while one is borrowed. The adapters are yours.',
-  10: 'Generics without mystery. You can write code that works for many types and still says exactly what it needs.',
-  11: 'The heap, shared owners, and runtime-checked mutation. You know what each pointer costs and when to reach for it.',
-  12: 'Closures that capture just enough, macros that respect syntax, and modules that keep secrets. You can build your own abstractions now.',
-  13: 'Shared state without data races. The Thread Pit is quiet, which is the highest compliment concurrency gets.',
-  14: 'Futures are lazy, `.await` yields, and the runtime is your choice. You can wait on thousands of things without blocking.',
-  15: 'A manifest, a lockfile, features, profiles, and workspaces. Cargo is no longer a black box — it is your shipyard.',
-  16: 'Unit, integration, and doc tests. Clippy, rustfmt, and `cargo check`. You can keep a codebase honest as it grows.',
-  17: 'You know the five doors `unsafe` opens and the promises you make by walking through them. Respect the Underworld — and wrap it in a safe API.',
-  18: 'You have mapped the crates and tools real Rust projects stand on. The machine is yours — now go build something on the open road.',
-  19: 'You debug before guessing, measure before optimising, design APIs that are hard to misuse, and treat errors as part of the interface. These are the habits that make the Rust go further than syntax.',
-  20: 'Sorted, searched, merged and swept with two pointers. You can trace a loop invariant by hand, pick the right complexity, and reach for the standard library instead of reinventing a sort.'
+  1: 'You followed the moves and the drops. `clone` is no longer a mystery.',
+  2: 'Shared or mutable — never both. That rule keeps references safe with no runtime cost.',
+  3: 'Structs, receivers, and permissions. You can change a value only when you have the right.',
+  4: 'Enums and `match`. The compiler proves you handled every case.',
+  5: 'Lifetimes are arrows between owners and borrowers. You can draw them.',
+  6: 'No panics in the dark. You can carry failure in the type system and let `?` do the rest.',
+  7: 'Lazy, composable, zero-cost. You can turn a collection into a pipeline without an index.',
+  8: 'Fold, `flat_map`, zip, `take_while`. You can read a pipeline as a state machine.',
+  9: 'You built your own iterator and learned when a borrow blocks a loop. The adapters are yours.',
+  10: 'Generics without mystery. Your code works for many types and still says what it needs.',
+  11: 'The heap, shared owners, and runtime-checked mutation. You know what each pointer costs.',
+  12: 'Closures, macros, and modules. You can build your own abstractions.',
+  13: 'Shared state without data races. The Thread Pit is quiet.',
+  14: 'Futures are lazy and `.await` yields. Thousands of tasks, no blocking.',
+  15: 'Manifest, lockfile, features, profiles, workspaces. Cargo is your shipyard now.',
+  16: 'Unit, integration, and doc tests. You can keep a codebase honest as it grows.',
+  17: 'You know what `unsafe` unlocks and what you promise in return. Wrap it in a safe API.',
+  18: 'You have mapped the crates and tools real Rust projects use. The machine is yours.',
+  19: 'Debug before guessing, measure before optimising, design APIs that are hard to misuse.',
+  20: 'Sorted, searched, and swept with two pointers. You can trace an invariant and pick the right complexity.'
 };
   return { WIN_TITLES, WIN_TEXTS };
 
@@ -3822,7 +3924,7 @@ const WIN_TEXTS = {
   const SORT_ALGOS = {
     bubble: {
       name: 'Bubble sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Compare adjacent pairs and swap when out of order. Each pass bubbles the largest remaining value to the end; a pass with no swaps proves the slice is sorted.',
+      idea: 'Compare neighbours and swap when out of order. Each pass pushes the largest value to the end. A pass with no swaps means the slice is sorted.',
       facts: [['Best', 'O(n) early exit'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'Yes'], ['In place', 'Yes']],
       code: `fn bubble_sort(xs: &mut [i32]) {
       for end in (1..xs.len()).rev() {
@@ -3839,7 +3941,7 @@ const WIN_TEXTS = {
     },
     selection: {
       name: 'Selection sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Scan the unsorted suffix for the smallest value and swap it into the next slot. Always about n²/2 comparisons, at most n−1 swaps — and those long jumps break stability.',
+      idea: 'Scan the unsorted suffix for the smallest value and swap it into place. About n²/2 comparisons, at most n−1 swaps — and unstable.',
       facts: [['Best', 'O(n²)'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'No'], ['In place', 'Yes']],
       code: `fn selection_sort(xs: &mut [i32]) {
       for i in 0..xs.len() {
@@ -3853,7 +3955,7 @@ const WIN_TEXTS = {
     },
     insertion: {
       name: 'Insertion sort', bigO: 'O(n²)', writeLabel: 'swaps',
-      idea: 'Grow a sorted prefix. Each new value swaps left while its neighbour is larger; sorted input costs one comparison per element, and equal values never cross.',
+      idea: 'Grow a sorted prefix. Swap each new value left while its neighbour is larger. Sorted input costs one comparison per element.',
       facts: [['Best', 'O(n)'], ['Average', 'O(n²)'], ['Worst', 'O(n²)'], ['Space', 'O(1)'], ['Stable', 'Yes'], ['In place', 'Yes']],
       code: `fn insertion_sort(xs: &mut [i32]) {
       for i in 1..xs.len() {
@@ -3867,7 +3969,7 @@ const WIN_TEXTS = {
     },
     merge: {
       name: 'Merge sort', bigO: 'O(n log n)', writeLabel: 'writes',
-      idea: 'Split the slice in half, sort each half, then merge the sorted runs by always taking the smaller front value. Ties take from the left half, which keeps equal keys in order.',
+      idea: 'Split, sort each half, and merge by taking the smaller front value. Ties take from the left half, keeping equal keys in order.',
       facts: [['Best', 'O(n log n)'], ['Average', 'O(n log n)'], ['Worst', 'O(n log n)'], ['Space', 'O(n)'], ['Stable', 'Yes'], ['In place', 'No']],
       code: `fn merge_sort(xs: &mut [i32]) {
       if xs.len() <= 1 { return; }
@@ -3893,7 +3995,7 @@ const WIN_TEXTS = {
     },
     quick: {
       name: 'Quick sort', bigO: 'O(n²) worst', writeLabel: 'swaps',
-      idea: 'Partition around the last element (Lomuto). Smaller values swap to the left of the pivot, then the pivot drops into its final slot and both sides recurse. Sorted input with a last-element pivot is the trap.',
+      idea: 'Partition around the last element. Smaller values move left, then the pivot drops into place. Sorted input is the trap.',
       facts: [['Best', 'O(n log n)'], ['Average', 'O(n log n)'], ['Worst', 'O(n²)'], ['Space', 'O(log n) stack'], ['Stable', 'No'], ['In place', 'Yes']],
       code: `fn quick_sort(xs: &mut [i32]) {
       if xs.len() <= 1 { return; }
@@ -4240,10 +4342,12 @@ const WIN_TEXTS = {
       sortBars: qs('#sortBars', scope),
       sortMsg: qs('#sortMsg', scope),
       sortPlayBtn: qs('#sortPlayBtn', scope),
+      sortPrevBtn: qs('#sortPrevBtn', scope),
       sortStepBtn: qs('#sortStepBtn', scope),
       sortShuffleBtn: qs('#sortShuffleBtn', scope),
       sortResetBtn: qs('#sortResetBtn', scope),
       sortSpeed: qs('#sortSpeed', scope),
+      sortLegendWrite: qs('#sortLegendWrite', scope),
       sortComps: qs('#sortComps', scope),
       sortWrites: qs('#sortWrites', scope),
       sortWriteLabel: qs('#sortWriteLabel', scope),
@@ -4257,6 +4361,7 @@ const WIN_TEXTS = {
       bsBars: qs('#bsBars', scope),
       bsMsg: qs('#bsMsg', scope),
       bsPlayBtn: qs('#bsPlayBtn', scope),
+      bsPrevBtn: qs('#bsPrevBtn', scope),
       bsStepBtn: qs('#bsStepBtn', scope),
       bsResetBtn: qs('#bsResetBtn', scope),
       bsComps: qs('#bsComps', scope),
@@ -4267,6 +4372,7 @@ const WIN_TEXTS = {
       tpBars: qs('#tpBars', scope),
       tpMsg: qs('#tpMsg', scope),
       tpPlayBtn: qs('#tpPlayBtn', scope),
+      tpPrevBtn: qs('#tpPrevBtn', scope),
       tpStepBtn: qs('#tpStepBtn', scope),
       tpResetBtn: qs('#tpResetBtn', scope),
       tpComps: qs('#tpComps', scope),
@@ -4311,6 +4417,7 @@ const WIN_TEXTS = {
       ).join('');
       refs.sortCode.innerHTML = highlight(meta.code.trim());
       refs.sortWriteLabel.textContent = meta.writeLabel;
+      if (refs.sortLegendWrite) refs.sortLegendWrite.textContent = meta.writeLabel;
       qsa('[data-sort-algo]', refs.sortAlgoTabs).forEach(btn =>
         btn.classList.toggle('active', btn.dataset.sortAlgo === state.sort.algo)
       );
@@ -4527,6 +4634,18 @@ const WIN_TEXTS = {
       else if (tabKey === 'pointers') pointerPlayback.goTo(index);
     }
 
+    function activePlayer() {
+      if (state.tab === 'sort') return sortPlayback;
+      if (state.tab === 'binary') return binaryPlayback;
+      return pointerPlayback;
+    }
+
+    function stepNext() { activePlayer().step(); }
+    function stepPrev() {
+      const player = activePlayer();
+      player.goTo(player.frame - 1);
+    }
+
     /* ---------- events (owned by the component) ---------- */
     refs.backBtn.addEventListener('click', onClose);
 
@@ -4547,6 +4666,7 @@ const WIN_TEXTS = {
       if (btn && btn.dataset.sortAlgo !== state.sort.algo) setSortAlgo(btn.dataset.sortAlgo);
     });
     refs.sortPlayBtn.addEventListener('click', () => sortPlayback.toggle());
+    refs.sortPrevBtn.addEventListener('click', () => sortPlayback.goTo(sortPlayback.frame - 1));
     refs.sortStepBtn.addEventListener('click', () => sortPlayback.step());
     refs.sortShuffleBtn.addEventListener('click', shuffleSort);
     refs.sortResetBtn.addEventListener('click', regenerateSort);
@@ -4556,6 +4676,7 @@ const WIN_TEXTS = {
 
     refs.bsTarget.addEventListener('change', () => setBinaryTarget(refs.bsTarget.value));
     refs.bsPlayBtn.addEventListener('click', () => binaryPlayback.toggle());
+    refs.bsPrevBtn.addEventListener('click', () => binaryPlayback.goTo(binaryPlayback.frame - 1));
     refs.bsStepBtn.addEventListener('click', () => binaryPlayback.step());
     refs.bsResetBtn.addEventListener('click', () => {
       binaryPlayback.stop();
@@ -4564,6 +4685,7 @@ const WIN_TEXTS = {
 
     refs.tpTarget.addEventListener('change', () => setPointerTarget(refs.tpTarget.value));
     refs.tpPlayBtn.addEventListener('click', () => pointerPlayback.toggle());
+    refs.tpPrevBtn.addEventListener('click', () => pointerPlayback.goTo(pointerPlayback.frame - 1));
     refs.tpStepBtn.addEventListener('click', () => pointerPlayback.step());
     refs.tpResetBtn.addEventListener('click', () => {
       pointerPlayback.stop();
@@ -4613,6 +4735,8 @@ const WIN_TEXTS = {
       stop: stopAll,
       switchTab,
       togglePlayback,
+      stepPrev,
+      stepNext,
       goTo,
       snapshot,
       get tab() { return state.tab; }
@@ -4640,6 +4764,18 @@ const WIN_TEXTS = {
 
     const state = { tab: 'git', openId: null };
 
+    const COPY_ICON = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg>';
+
+    function commandsOf(item) {
+      return Array.isArray(item.commands) ? item.commands : [item.commands];
+    }
+
+    function commandsFor(id) {
+      const section = data[state.tab];
+      const item = section && section.questions.find(q => q.id === id);
+      return item ? commandsOf(item).join('\n') : '';
+    }
+
     function renderList() {
       const key = state.tab;
       const section = data[key];
@@ -4648,7 +4784,7 @@ const WIN_TEXTS = {
         const open = state.openId === item.id;
         const buttonId = `annex-q-${key}-${item.id}`;
         const answerId = `annex-a-${key}-${item.id}`;
-        const commands = Array.isArray(item.commands) ? item.commands : [item.commands];
+        const commands = commandsOf(item);
         return `<article class="annex-q${open ? ' open' : ''}">
           <button class="annex-q-btn" type="button" id="${buttonId}" data-q-id="${esc(item.id)}" aria-expanded="${open}" aria-controls="${answerId}">
             <span class="annex-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
@@ -4656,7 +4792,15 @@ const WIN_TEXTS = {
             <span class="annex-toggle" aria-hidden="true"></span>
           </button>
           <div class="annex-a" id="${answerId}" role="region" aria-labelledby="${buttonId}"${open ? '' : ' hidden'}>
-            <pre><code>${esc(commands.join('\n'))}</code></pre>
+            <div class="annex-cmd">
+              <div class="annex-cmd-head">
+                <span class="annex-cmd-label">Command</span>
+                <button class="copy-btn" type="button" data-copy-id="${esc(item.id)}" aria-label="Copy command">
+                  ${COPY_ICON}<span>Copy</span>
+                </button>
+              </div>
+              <pre><code>${esc(commands.join('\n'))}</code></pre>
+            </div>
             <p>${inline(item.a)}</p>
           </div>
         </article>`;
@@ -4698,8 +4842,29 @@ const WIN_TEXTS = {
       render();
     }
 
+    function copyCommand(button) {
+      const text = commandsFor(button.dataset.copyId);
+      if (!text) return;
+      const label = button.querySelector('span');
+      const finish = ok => {
+        if (!button.isConnected) return;
+        button.classList.toggle('copied', ok);
+        if (label) label.textContent = ok ? 'Copied' : 'Copy failed';
+        if (ok) sfx('ok');
+        if (!ok) return;
+        setTimeout(() => {
+          if (!button.isConnected) return;
+          button.classList.remove('copied');
+          if (label) label.textContent = 'Copy';
+        }, 1600);
+      };
+      utils.copyText(text).then(finish, () => finish(false));
+    }
+
     refs.backBtn.addEventListener('click', onClose);
     refs.list.addEventListener('click', event => {
+      const copyBtn = event.target.closest('.copy-btn');
+      if (copyBtn) { copyCommand(copyBtn); return; }
       const button = event.target.closest('.annex-q-btn');
       if (button) toggleQuestion(button.dataset.qId);
     });
@@ -4737,13 +4902,19 @@ const WIN_TEXTS = {
 <script data-source="js/features/notes.js">
 /* ============================================================
    Field notes modal — renders the rules cheat sheet and handles
-   its own open/close controls.
+   its own open/close controls, focus return and focus trap.
    ============================================================ */
 (function (root) {
   'use strict';
   const F = root.Ferrous = root.Ferrous || {};
 
-  F.createNotes = function ({ root: scope = document, rules, utils }) {
+  F.createNotes = function ({
+    root: scope = document,
+    rules,
+    utils,
+    onOpen = () => {},
+    onClose = () => {}
+  }) {
     const { qs, esc, inline } = utils;
     const refs = {
       modal: qs('#notesModal', scope),
@@ -4751,6 +4922,7 @@ const WIN_TEXTS = {
       close: qs('#notesClose', scope),
       triggers: [qs('#notesBtn', scope), qs('#notesBtn2', scope)].filter(Boolean)
     };
+    let lastFocus = null;
 
     function render() {
       refs.list.innerHTML = rules.map(([key, value]) =>
@@ -4758,13 +4930,29 @@ const WIN_TEXTS = {
       ).join('');
     }
 
+    function focusable() {
+      return [...refs.modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+    }
+
     function open() {
+      if (isOpen()) return;
+      lastFocus = scopedActiveElement();
       refs.modal.classList.remove('hidden');
       refs.close.focus();
+      onOpen();
+    }
+
+    function scopedActiveElement() {
+      return typeof document !== 'undefined' ? document.activeElement : null;
     }
 
     function close() {
+      if (!isOpen()) return;
       refs.modal.classList.add('hidden');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+      lastFocus = null;
+      onClose();
     }
 
     function isOpen() {
@@ -4775,6 +4963,20 @@ const WIN_TEXTS = {
     refs.close.addEventListener('click', close);
     refs.modal.addEventListener('click', event => {
       if (event.target === refs.modal) close();
+    });
+    refs.modal.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && scopedActiveElement() === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && scopedActiveElement() === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
 
     return { render, open, close, isOpen };
@@ -4801,7 +5003,7 @@ const WIN_TEXTS = {
     onSelectChapter = () => {},
     onEnter = () => {}
   }) {
-    const { qs, esc } = utils;
+    const { qs, esc, inline } = utils;
     const { CHAPTERS, BOSS } = data;
     const refs = {
       startBtn: qs('#startBtn', scope),
@@ -4809,7 +5011,8 @@ const WIN_TEXTS = {
       metaDistricts: qs('#metaDistricts', scope),
       chapterGrid: qs('#chapterGrid', scope),
       mapProgressNum: qs('#mapProgressNum', scope),
-      mapFill: qs('#mapFill', scope)
+      mapFill: qs('#mapFill', scope),
+      mapContinueBtn: qs('#mapContinueBtn', scope)
     };
 
     const bossUnlocked = () => CHAPTERS.every(ch => store.state.cleared.includes(ch.id));
@@ -4828,7 +5031,7 @@ const WIN_TEXTS = {
     }
 
     function chapterCard(ch, opts) {
-      const { cleared, locked, current } = opts;
+      const { cleared, locked, current, prevName = '' } = opts;
       const isBoss = !!ch.boss;
       const classes = ['chapter-card'];
       if (isBoss) classes.push('boss');
@@ -4841,20 +5044,23 @@ const WIN_TEXTS = {
         ? `<span>${ch.questions.length} riddles</span><span>${ch.time}s timer</span><span>${ch.hp} hits to kill</span>`
         : `<span>${ch.questions.length} riddles</span><span class="kind-how">HOW</span><span class="kind-why">WHY</span>`;
       const iconCls = ch.icon.length > 3 ? ' long' : '';
+      const lockTitle = locked
+        ? ` title="${isBoss ? `Clear all ${CHAPTERS.length} districts to wake the Borrow Checker` : `Clear ${prevName} first`}"`
+        : '';
 
-      return `<article class="${classes.join(' ')}" data-id="${ch.id}" role="button" tabindex="${locked ? -1 : 0}" aria-disabled="${locked}" style="--accent:${ch.accent};--glow:${ch.glow}">
+      return `<article class="${classes.join(' ')}" data-id="${ch.id}" role="button" tabindex="${locked ? -1 : 0}" aria-disabled="${locked}"${lockTitle} style="--accent:${ch.accent};--glow:${ch.glow}">
         ${isBoss ? `<div class="chapter-icon">${esc(ch.icon)}</div>
         <div class="cc-main">
           <span class="cc-tag">${esc(ch.tag)}</span>
           <h3>${esc(ch.name)}</h3>
-          <p class="cc-blurb">${esc(ch.blurb)}</p>
+          <p class="cc-blurb">${inline(ch.blurb)}</p>
           <div class="cc-meta">${meta}</div>
         </div>
         <div class="cc-cta"><span class="btn ${locked ? '' : 'primary'} sm">${cta} →</span></div>` : `
         <div class="cc-top"><div class="chapter-icon${iconCls}">${esc(ch.icon)}</div><span class="cc-status ${cleared ? 'cleared' : current ? 'current' : ''}">${status}</span></div>
         <span class="cc-tag">${esc(ch.tag)}</span>
         <h3>${esc(ch.name)}</h3>
-        <p class="cc-blurb">${esc(ch.blurb)}</p>
+        <p class="cc-blurb">${inline(ch.blurb)}</p>
         <div class="cc-meta">${meta}</div>`}
       </article>`;
     }
@@ -4870,7 +5076,8 @@ const WIN_TEXTS = {
         const unlocked = index === 0 || store.state.cleared.includes(CHAPTERS[index - 1].id);
         const current = unlocked && !cleared && !firstOpenFound;
         if (current) firstOpenFound = true;
-        return chapterCard(ch, { cleared, locked: !unlocked, current });
+        const prevName = index > 0 ? CHAPTERS[index - 1].name : '';
+        return chapterCard(ch, { cleared, locked: !unlocked, current, prevName });
       });
 
       const bossCleared = store.state.cleared.includes(BOSS.id);
@@ -4883,6 +5090,37 @@ const WIN_TEXTS = {
       }));
 
       refs.chapterGrid.innerHTML = cards.join('');
+      renderContinue(clearedCount);
+    }
+
+    function nextTarget() {
+      const cleared = store.state.cleared;
+      if (cleared.includes(BOSS.id)) return null;
+      const next = CHAPTERS.find((ch, index) =>
+        !cleared.includes(ch.id) && (index === 0 || cleared.includes(CHAPTERS[index - 1].id))
+      );
+      if (next) return next;
+      return bossUnlocked() ? BOSS : null;
+    }
+
+    function renderContinue(clearedCount) {
+      const target = nextTarget();
+      if (!target) {
+        refs.mapContinueBtn.classList.add('hidden');
+        return;
+      }
+      const prefix = target === BOSS ? '' : clearedCount === 0 ? 'Start' : 'Continue';
+      const label = target === BOSS
+        ? 'Face the Borrow Checker'
+        : `${prefix}: ${target.name}`;
+      refs.mapContinueBtn.innerHTML = `${esc(label)} <span class="arrow">→</span>`;
+      refs.mapContinueBtn.dataset.id = target.id;
+      refs.mapContinueBtn.classList.remove('hidden');
+    }
+
+    function launch(chapter) {
+      sfx('click');
+      onSelectChapter(chapter);
     }
 
     function activateCard(card) {
@@ -4899,11 +5137,15 @@ const WIN_TEXTS = {
         sfx('bad');
         return;
       }
-      sfx('click');
-      onSelectChapter(chapter);
+      launch(chapter);
     }
 
     refs.startBtn.addEventListener('click', onEnter);
+    refs.mapContinueBtn.addEventListener('click', () => {
+      const id = refs.mapContinueBtn.dataset.id;
+      const chapter = id === BOSS.id ? BOSS : CHAPTERS.find(ch => ch.id === id);
+      if (chapter) launch(chapter);
+    });
     refs.chapterGrid.addEventListener('click', event => {
       const card = event.target.closest('.chapter-card');
       if (card) activateCard(card);
@@ -4963,9 +5205,10 @@ const WIN_TEXTS = {
           .join('');
       }
 
-      refs.muteBtn.textContent = state.muted ? '🔇' : '🔊';
       refs.muteBtn.classList.toggle('off', state.muted);
-      refs.muteBtn.title = state.muted ? 'Sound off' : 'Sound on';
+      refs.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+      refs.muteBtn.title = state.muted ? 'Unmute sound' : 'Mute sound';
+      refs.muteBtn.setAttribute('aria-label', state.muted ? 'Unmute sound' : 'Mute sound');
     }
 
     return { render };
@@ -5434,7 +5677,7 @@ const WIN_TEXTS = {
         ui.endIcon.textContent = '👑';
         ui.endEyebrow.textContent = 'THE MACHINE IS QUIET';
         ui.endTitle.textContent = 'You are borrow-checked.';
-        ui.endText.innerHTML = inline('You moved values, lent references, folded iterators, traced algorithms by hand and in motion, survived async, mapped the ecosystem, and picked up the habits of an engineer — and the compiler let you pass. You did not memorize syntax. You learned to think in **ownership**, and you know the tools around the language. That is the part that transfers to every Rust program you will ever write.');
+        ui.endText.innerHTML = inline('You learned to think in **ownership**, traced algorithms by hand, and picked up the tools around Rust. The compiler let you pass.');
         ui.endStats.innerHTML = [
           statBox(state.xp, 'total xp'),
           statBox(state.bestStreak, 'best streak'),
@@ -5467,7 +5710,7 @@ const WIN_TEXTS = {
             <button class="btn ghost" id="endMapBtn">Back to map</button>`;
           qs('#endNextBtn', ui.endActions).addEventListener('click', () => requestStart(next));
           qs('#endMapBtn', ui.endActions).addEventListener('click', onGoMap);
-          ui.endNote.innerHTML = `NEXT — <b>${esc(next.name)}</b>: ${esc(next.blurb)}`;
+          ui.endNote.innerHTML = `NEXT — <b>${esc(next.name)}</b>: ${inline(next.blurb)}`;
         } else {
           ui.endActions.innerHTML = `
             <button class="btn gold" id="endBossBtn">Face the Borrow Checker <span class="arrow">→</span></button>
@@ -5481,8 +5724,8 @@ const WIN_TEXTS = {
         ui.endEyebrow.textContent = 'COMPILATION FAILED';
         ui.endTitle.textContent = chapter.boss ? 'The Borrow Checker survives.' : 'Out of hearts.';
         ui.endText.innerHTML = inline(chapter.boss
-          ? 'Ten riddles, and the checker is still standing. It does not gloat. It simply shows you the span and waits for you to read it.'
-          : 'The compiler stopped you before your program could. That is not a loss — it is the cheapest bug you will ever fix. Read the rule, then go again.');
+          ? 'Ten riddles, and the checker is still standing. Read the span, then try again.'
+          : 'The compiler stopped your program before it ran. That is the cheapest bug you will ever fix. Read the rule and try again.');
         ui.endStats.innerHTML = [
           statBox(`+${run.earned}`, 'xp earned'),
           statBox(`${accuracy}%`, 'accuracy'),
@@ -5663,9 +5906,21 @@ const WIN_TEXTS = {
 
   let resetArmed = false;
   let resetArmTimer = null;
+  let notesPaused = null;
 
   /* ---------- components (callbacks are resolved at event time) ---------- */
-  const notes = F.createNotes({ root: document, rules: RULES, utils: F.dom });
+  const notes = F.createNotes({
+    root: document,
+    rules: RULES,
+    utils: F.dom,
+    onOpen: () => {
+      notesPaused = screen === 'play' ? game.pauseTimer() : null;
+    },
+    onClose: () => {
+      if (screen === 'play' && game.getRun() && notesPaused !== null) game.resumeTimer(notesPaused);
+      notesPaused = null;
+    }
+  });
 
   const annex = F.createAnnex({
     root: screens.annex,
@@ -5726,11 +5981,14 @@ const WIN_TEXTS = {
     Object.entries(screens).forEach(([key, node]) => node.classList.toggle('active', key === name));
     const algoBtn = qs('#algoBtn');
     if (algoBtn) algoBtn.setAttribute('aria-pressed', name === 'algo' ? 'true' : 'false');
+    const annexBtn = qs('#annexBtn');
+    if (annexBtn) annexBtn.setAttribute('aria-pressed', name === 'annex' ? 'true' : 'false');
     hud.render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function resetOverlays() {
+    notesPaused = null;
     algoLab.stop();
     overlay.algo.returnTo = null;
     overlay.algo.paused = null;
@@ -5832,6 +6090,7 @@ const WIN_TEXTS = {
     });
     qs('#algoHeroBtn').addEventListener('click', openAlgo);
     qs('#mapAlgoBtn').addEventListener('click', openAlgo);
+    qs('#mapAnnexBtn').addEventListener('click', openAnnex);
 
     const muteBtn = qs('#muteBtn');
     muteBtn.addEventListener('click', () => {
@@ -5889,9 +6148,17 @@ const WIN_TEXTS = {
         const active = document.activeElement;
         const onControl = active && active !== document.body && active.closest &&
           active.closest('button, input, select, textarea, a, [role="button"], [role="tab"]');
+        const onField = active && active !== document.body && active.closest &&
+          active.closest('input, select, textarea, [contenteditable="true"]');
         if (event.key === ' ' && !onControl) {
           event.preventDefault();
           algoLab.togglePlayback();
+        } else if (event.key === 'ArrowRight' && !onField) {
+          event.preventDefault();
+          algoLab.stepNext();
+        } else if (event.key === 'ArrowLeft' && !onField) {
+          event.preventDefault();
+          algoLab.stepPrev();
         }
         return;
       }

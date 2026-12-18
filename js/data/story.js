@@ -31,26 +31,26 @@ const WIN_TITLES = {
   20: 'The loops fall into place.'
 };
 const WIN_TEXTS = {
-  1: 'You followed the moves, respected the drops, and made `clone` mean something. The first district is behind you.',
-  2: 'Shared and mutable, kept apart. You now know the rule that makes Rust’s references safe without a runtime cost.',
-  3: 'Structs, receivers, and permissions. You can change a value only when you have the right to.',
-  4: 'Enums, matches, and exhaustive arms. You can model a choice and make the compiler prove you handled every case.',
-  5: 'Lifetimes are not spells. They are arrows between owners and borrowers — and you can draw them.',
-  6: 'No panics, no unwraps in the dark. You can carry failure in the type system and let `?` do the boring work.',
-  7: 'Lazy, composable, and zero-cost. You can turn a collection into a pipeline without writing a single index.',
-  8: 'Fold, flat_map, zip, take_while. You can see a pipeline as a state machine — and you know when a chain should stop.',
-  9: 'You built your own iterator, fed `for` loops with `IntoIterator`, and learned which collections you may touch while one is borrowed. The adapters are yours.',
-  10: 'Generics without mystery. You can write code that works for many types and still says exactly what it needs.',
-  11: 'The heap, shared owners, and runtime-checked mutation. You know what each pointer costs and when to reach for it.',
-  12: 'Closures that capture just enough, macros that respect syntax, and modules that keep secrets. You can build your own abstractions now.',
-  13: 'Shared state without data races. The Thread Pit is quiet, which is the highest compliment concurrency gets.',
-  14: 'Futures are lazy, `.await` yields, and the runtime is your choice. You can wait on thousands of things without blocking.',
-  15: 'A manifest, a lockfile, features, profiles, and workspaces. Cargo is no longer a black box — it is your shipyard.',
-  16: 'Unit, integration, and doc tests. Clippy, rustfmt, and `cargo check`. You can keep a codebase honest as it grows.',
-  17: 'You know the five doors `unsafe` opens and the promises you make by walking through them. Respect the Underworld — and wrap it in a safe API.',
-  18: 'You have mapped the crates and tools real Rust projects stand on. The machine is yours — now go build something on the open road.',
-  19: 'You debug before guessing, measure before optimising, design APIs that are hard to misuse, and treat errors as part of the interface. These are the habits that make the Rust go further than syntax.',
-  20: 'Sorted, searched, merged and swept with two pointers. You can trace a loop invariant by hand, pick the right complexity, and reach for the standard library instead of reinventing a sort.'
+  1: 'You followed the moves and the drops. `clone` is no longer a mystery.',
+  2: 'Shared or mutable — never both. That rule keeps references safe with no runtime cost.',
+  3: 'Structs, receivers, and permissions. You can change a value only when you have the right.',
+  4: 'Enums and `match`. The compiler proves you handled every case.',
+  5: 'Lifetimes are arrows between owners and borrowers. You can draw them.',
+  6: 'No panics in the dark. You can carry failure in the type system and let `?` do the rest.',
+  7: 'Lazy, composable, zero-cost. You can turn a collection into a pipeline without an index.',
+  8: 'Fold, `flat_map`, zip, `take_while`. You can read a pipeline as a state machine.',
+  9: 'You built your own iterator and learned when a borrow blocks a loop. The adapters are yours.',
+  10: 'Generics without mystery. Your code works for many types and still says what it needs.',
+  11: 'The heap, shared owners, and runtime-checked mutation. You know what each pointer costs.',
+  12: 'Closures, macros, and modules. You can build your own abstractions.',
+  13: 'Shared state without data races. The Thread Pit is quiet.',
+  14: 'Futures are lazy and `.await` yields. Thousands of tasks, no blocking.',
+  15: 'Manifest, lockfile, features, profiles, workspaces. Cargo is your shipyard now.',
+  16: 'Unit, integration, and doc tests. You can keep a codebase honest as it grows.',
+  17: 'You know what `unsafe` unlocks and what you promise in return. Wrap it in a safe API.',
+  18: 'You have mapped the crates and tools real Rust projects use. The machine is yours.',
+  19: 'Debug before guessing, measure before optimising, design APIs that are hard to misuse.',
+  20: 'Sorted, searched, and swept with two pointers. You can trace an invariant and pick the right complexity.'
 };
   return { WIN_TITLES, WIN_TEXTS };
 
